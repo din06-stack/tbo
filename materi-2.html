@@ -1,0 +1,2512 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Pengaturan dasar -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Materi Context-Free Language, CFG, PDA, contoh, dan penerapan Teori Bahasa Formal dan Automata.">
+
+  <title>Menjelajahi Context-Free Language</title>
+
+  <!-- Font -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Ruslan+Display&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+
+  <style>
+    /* =====================================================
+       1. VARIABEL WARNA DAN TEMA
+       ===================================================== */
+
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+
+      --bg: #fbf3e4;
+      --rust: #a63f2a;
+      --ink: #3b2b25;
+      --soft: #6b5a50;
+      --panel: #a9c6cc;
+      --card: #efdbbb;
+      --line: #cfb48e;
+      --code: #fbf3e4;
+      --hl: #e9b872;
+      --acc: #a63f2a;
+
+      color-scheme: light;
+    }
+
+    /* Mode gelap otomatis */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #241a17;
+        --rust: #e08a6f;
+        --ink: #f3e7d6;
+        --soft: #c3b19f;
+        --panel: #2f4b52;
+        --card: #33241f;
+        --line: #58423a;
+        --code: #3d2c26;
+        --hl: #8a5a2a;
+        --acc: #e08a6f;
+        color-scheme: dark;
+      }
+    }
+
+    /* Mode gelap manual */
+    :root[data-theme="dark"] {
+      --bg: #241a17;
+      --rust: #e08a6f;
+      --ink: #f3e7d6;
+      --soft: #c3b19f;
+      --panel: #2f4b52;
+      --card: #33241f;
+      --line: #58423a;
+      --code: #3d2c26;
+      --hl: #8a5a2a;
+      --acc: #e08a6f;
+      color-scheme: dark;
+    }
+
+    /* =====================================================
+       2. RESET DAN DASAR HALAMAN
+       ===================================================== */
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 85px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 17px/1.7 "Source Serif 4", Georgia, serif;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* =====================================================
+       3. NAVIGASI ATAS
+       ===================================================== */
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      font: 500 .78rem "Jost", sans-serif;
+      letter-spacing: .05em;
+    }
+
+    .top a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .top .links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .top a:hover,
+    .top a:focus-visible {
+      color: var(--rust);
+      outline-offset: 4px;
+    }
+
+    /* =====================================================
+       4. HERO
+       ===================================================== */
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 20px;
+      align-items: center;
+      padding: 42px 0 65px;
+      min-height: 380px;
+    }
+
+    h1,
+    h2,
+    h3,
+    .display {
+      font-family: "Ruslan Display", Georgia, serif;
+      font-weight: 400;
+    }
+
+    h1 {
+      font-size: clamp(2.3rem, 6.5vw, 4.4rem);
+      line-height: 1.1;
+      color: var(--rust);
+      margin: 0 0 18px;
+    }
+
+    .lead {
+      color: var(--soft);
+      max-width: 48ch;
+      margin: 0;
+    }
+
+    .art {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* =====================================================
+       5. PANEL MENU
+       ===================================================== */
+
+    .panel {
+      background: var(--panel);
+      border-radius: 28px 28px 0 0;
+      padding: 44px 18px 38px;
+    }
+
+    .panel > h2.center {
+      text-align: center;
+      color: #1f2f33;
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      margin: 0 0 26px;
+      padding: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .panel > h2.center {
+        color: #f3e7d6;
+      }
+    }
+
+    .arches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .arch {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 8px 8px 14px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--ink);
+      font: 600 .9rem "Jost", sans-serif;
+    }
+
+    .arch .dome {
+      height: 118px;
+      border-radius: 70px 70px 8px 8px;
+      display: grid;
+      place-items: center;
+      color: #fffaf0;
+      font: 400 2.4rem "Ruslan Display", Georgia, serif;
+      margin-bottom: 10px;
+    }
+
+    .arch:nth-child(1) .dome {
+      background: linear-gradient(160deg, #c4573b, #7d2c1c);
+    }
+
+    .arch:nth-child(2) .dome {
+      background: linear-gradient(160deg, #d89a4a, #a8622a);
+    }
+
+    .arch:nth-child(3) .dome {
+      background: linear-gradient(160deg, #5c8a93, #2f545c);
+    }
+
+    .arch:nth-child(4) .dome {
+      background: linear-gradient(160deg, #8a6a8f, #503a56);
+    }
+
+    .arch:hover,
+    .arch:focus-visible {
+      outline: 2px solid var(--rust);
+      outline-offset: 3px;
+    }
+
+    /* =====================================================
+       6. SECTION DAN TIPOGRAFI
+       ===================================================== */
+
+    section {
+      position: relative;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px 26px;
+      margin: 22px auto;
+      max-width: 800px;
+      box-shadow: 0 2px 0 var(--line);
+    }
+
+    h2 {
+      font-size: 1.9rem;
+      line-height: 1.2;
+      margin: 0 0 8px;
+      color: var(--rust);
+    }
+
+    h2 small {
+      display: block;
+      font: italic 400 .95rem "Source Serif 4", serif;
+      color: var(--soft);
+      margin-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      margin: 27px 0 7px;
+      color: var(--rust);
+    }
+
+    p {
+      margin: .6em 0;
+    }
+
+    strong {
+      color: var(--rust);
+    }
+
+    /* =====================================================
+       7. KODE DAN TABEL
+       ===================================================== */
+
+    code,
+    pre {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: .86rem;
+    }
+
+    code {
+      background: var(--code);
+      padding: 2px 6px;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+    }
+
+    pre {
+      background: var(--code);
+      padding: 14px 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      line-height: 1.7;
+      margin: 12px 0;
+      border: 1px solid var(--line);
+    }
+
+    .scroll {
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 540px;
+      font-size: .9rem;
+      line-height: 1.5;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--code);
+      color: var(--rust);
+    }
+
+    /* =====================================================
+       8. CATATAN DAN DETAILS
+       ===================================================== */
+
+    .note {
+      border-left: 4px solid var(--rust);
+      background: var(--code);
+      padding: 12px 15px;
+      border-radius: 0 12px 12px 0;
+      margin: 16px 0;
+    }
+
+    .important {
+      background: var(--hl);
+      color: #3b2b25;
+      padding: 15px;
+      border-radius: 12px;
+      margin: 15px 0;
+    }
+
+    details {
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 12px 0;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--rust);
+    }
+
+    ul,
+    ol {
+      padding-left: 1.3em;
+    }
+
+    li {
+      margin: .3em 0;
+    }
+
+    /* =====================================================
+       9. ILUSTRASI STACK DAN ALUR
+       ===================================================== */
+
+    .flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin: 20px 0;
+    }
+
+    .flow-box {
+      width: min(100%, 430px);
+      text-align: center;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--code);
+      font-weight: 600;
+    }
+
+    .flow-arrow {
+      color: var(--rust);
+      font-size: 1.4rem;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 5px;
+      margin: 15px 0;
+    }
+
+    .stack-item {
+      width: 100px;
+      padding: 9px;
+      border: 1px solid var(--line);
+      background: var(--code);
+      border-radius: 7px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .stack-item.top {
+      background: var(--hl);
+      color: #3b2b25;
+    }
+
+    /* =====================================================
+       10. SIMULASI PDA INTERAKTIF
+       ===================================================== */
+
+    .simulation {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+
+    .input-chars {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 15px 0;
+    }
+
+    .char {
+      width: 38px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-weight: 600;
+      background: var(--card);
+    }
+
+    .char.done {
+      background: #8dbd9b;
+      color: #193c25;
+    }
+
+    .char.current {
+      border: 2px solid var(--rust);
+    }
+
+    .sim-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    button {
+      font: 600 .85rem "Jost", sans-serif;
+      border: 1.5px solid var(--rust);
+      background: var(--rust);
+      color: #fffaf0;
+      padding: 9px 15px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--rust);
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .sim-result {
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--card);
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    /* =====================================================
+       11. REFERENSI
+       ===================================================== */
+
+    .refs {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0;
+    }
+
+    .refs li {
+      padding-left: 2em;
+      text-indent: -2em;
+      margin: .8em 0;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .refs a {
+      color: var(--rust);
+    }
+
+    /* =====================================================
+       12. FOOTER DAN SOSIAL MEDIA
+       ===================================================== */
+
+    .sosmed {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .sosmed a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 600 .95rem "Jost", sans-serif;
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--card);
+      border: 1.5px solid var(--rust);
+      padding: 9px 18px;
+      border-radius: 99px;
+    }
+
+    .sosmed a:hover,
+    .sosmed a:focus-visible {
+      background: var(--rust);
+      color: var(--card);
+      outline: 2px solid var(--rust);
+      outline-offset: 3px;
+    }
+
+    .sosmed svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .jejak {
+      font: italic 400 1rem "Source Serif 4", serif;
+      margin: 0 0 14px;
+    }
+
+    footer {
+      background: var(--panel);
+      padding: 28px 0 50px;
+      color: var(--ink);
+      font-size: .9rem;
+      text-align: center;
+    }
+
+    /* =====================================================
+       13. MAIN DAN SECTION LEBAR
+       ===================================================== */
+
+    main {
+      background: var(--panel);
+      padding: 0 16px 20px;
+    }
+
+    main > section {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto 28px;
+      border-radius: 24px;
+      box-shadow: 0 4px 0 var(--line);
+      background: var(--card);
+      padding: 48px clamp(20px, 5vw, 56px);
+    }
+
+    /* =====================================================
+       14. TOMBOL LAYAR PENUH
+       ===================================================== */
+
+    .fsbtn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: inline-flex;
+      align-items: center;
+      font: 600 .8rem "Jost", sans-serif;
+      color: var(--rust);
+      background: transparent;
+      border: 1.5px solid var(--rust);
+      border-radius: 99px;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+
+    .fsbtn:hover,
+    .fsbtn:focus-visible {
+      background: var(--rust);
+      color: var(--card);
+    }
+
+    section.fs {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      max-width: none !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      overflow-y: auto;
+      background: var(--card) !important;
+      font-size: 19px;
+      padding: max(65px, env(safe-area-inset-top)) max(18px, calc((100% - 860px)/2)) calc(60px + env(safe-area-inset-bottom)) !important;
+    }
+
+    section.fs .fsbtn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: 14px;
+      background: var(--card);
+    }
+
+    body.nofs {
+      overflow: hidden;
+    }
+
+    /* =====================================================
+       15. TOMBOL TEMA
+       ===================================================== */
+
+    .theme-btn {
+      background: transparent;
+      color: var(--rust);
+      padding: 6px 12px;
+    }
+
+    /* =====================================================
+       16. RESPONSIF
+       ===================================================== */
+
+    @media (max-width: 760px) {
+      html {
+        scroll-padding-top: 130px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 32px 0 45px;
+      }
+
+      .hero .art {
+        max-width: 400px;
+        margin: 0 auto;
+      }
+
+      .arches {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      main > section {
+        padding: 55px 20px 30px;
+      }
+
+      .top {
+        justify-content: center;
+      }
+
+      .top .links {
+        justify-content: center;
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .arches {
+        gap: 9px;
+      }
+
+      .arch .dome {
+        height: 95px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =====================================================
+       NAVIGASI
+       ===================================================== -->
+
+  <header class="topbar">
+    <div class="wrap">
+      <div class="top">
+        <span class="display" style="font-size:1.5rem;color:var(--rust)">Σ</span>
+
+        <nav class="links" aria-label="Daftar bagian">
+          <a href="#what">WHAT</a>
+          <a href="#why">WHY</a>
+          <a href="#how">HOW</a>
+          <a href="#pda">MESIN PDA</a>
+          <a href="#examples">EXAMPLES</a>
+          <a href="#penerapan">PENERAPAN</a>
+          <a href="#referensi">REFERENSI</a>
+        </nav>
+
+        <button class="theme-btn" id="themeToggle" type="button" onclick="toggleTheme()">☾ Tema</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================
+       HERO
+       ===================================================== -->
+
+  <div class="wrap">
+    <div class="hero">
+
+      <div>
+        <p style="font:600 .8rem Jost,sans-serif;letter-spacing:.12em;color:var(--rust)">
+          FORMAL LANGUAGES & AUTOMATA
+        </p>
+
+        <h1>Menjelajahi Context-Free Language</h1>
+
+        <p class="lead">
+          Memahami bahasa bebas konteks, aturan grammar, proses derivasi,
+          Pushdown Automaton, hingga penerapannya dalam dunia teknologi.
+          Mari memahami setiap konsep dari dasar!
+        </p>
+      </div>
+
+      <!-- Ilustrasi grammar dan automata -->
+      <svg class="art" viewBox="0 0 400 330" role="img" aria-label="Ilustrasi mesin automata dan simbol bahasa formal">
+
+        <circle cx="195" cy="150" r="125" fill="#a9c6cc" opacity=".5"/>
+
+        <!-- Mesin automata -->
+        <circle cx="110" cy="145" r="43" fill="#a63f2a"/>
+        <circle cx="110" cy="145" r="34" fill="none" stroke="#fbf3e4" stroke-width="3"/>
+
+        <circle cx="280" cy="145" r="43" fill="#5c8a93"/>
+        <circle cx="280" cy="145" r="34" fill="none" stroke="#fbf3e4" stroke-width="3"/>
+
+        <path d="M153 145 H235 M225 135 L235 145 L225 155"
+          fill="none" stroke="#3b2b25" stroke-width="4" stroke-linecap="round"/>
+
+        <text x="110" y="153" text-anchor="middle" font-size="23" fill="#fffaf0">q₀</text>
+        <text x="280" y="153" text-anchor="middle" font-size="23" fill="#fffaf0">q₁</text>
+
+        <!-- Simbol -->
+        <text x="195" y="90" text-anchor="middle" font-size="25" fill="#a63f2a">S → aSb</text>
+        <text x="195" y="220" text-anchor="middle" font-size="21" fill="#3b2b25">aⁿ bⁿ</text>
+
+        <!-- Stack -->
+        <rect x="150" y="245" width="100" height="22" rx="4" fill="#a63f2a"/>
+        <rect x="150" y="270" width="100" height="22" rx="4" fill="#5c8a93"/>
+        <rect x="150" y="295" width="100" height="22" rx="4" fill="#d89a4a"/>
+
+        <text x="200" y="261" text-anchor="middle" font-size="13" fill="white">A</text>
+        <text x="200" y="286" text-anchor="middle" font-size="13" fill="white">A</text>
+        <text x="200" y="311" text-anchor="middle" font-size="13" fill="white">Z₀</text>
+
+      </svg>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MENU
+       ===================================================== -->
+
+  <div class="panel">
+
+    <h2 class="center">Empat pemberhentian dalam perjalanan ini</h2>
+
+    <div class="arches">
+
+      <a class="arch" href="#what">
+        <div class="dome">?</div>
+        WHAT
+      </a>
+
+      <a class="arch" href="#why">
+        <div class="dome">WHY</div>
+        WHY
+      </a>
+
+      <a class="arch" href="#how">
+        <div class="dome">CFG</div>
+        HOW
+      </a>
+
+      <a class="arch" href="#pda">
+        <div class="dome">PDA</div>
+        MESIN LOGIC
+      </a>
+
+    </div>
+  </div>
+
+  <!-- =====================================================
+       KONTEN UTAMA
+       ===================================================== -->
+
+  <main>
+
+    <!-- ===================================================
+         BAGIAN 1: WHAT
+         =================================================== -->
+
+    <section id="what">
+
+      <h2><small>Bagian 1</small>WHAT: Apa Itu Context-Free Language?</h2>
+
+      <h3>Pengertian Context-Free Language</h3>
+
+      <p>
+        <strong>Context-Free Language (CFL)</strong> atau Bahasa Bebas Konteks
+        merupakan jenis bahasa formal yang dibentuk berdasarkan aturan produksi
+        dalam sebuah Context-Free Grammar (CFG).
+      </p>
+
+      <p>
+        CFL digunakan untuk menggambarkan struktur bahasa yang memiliki pola
+        tertentu, seperti struktur ekspresi matematika, susunan tanda kurung,
+        sintaks bahasa pemrograman, dan struktur perintah komputer.
+      </p>
+
+      <div class="note">
+        Bayangkan sebuah aturan yang memungkinkan kita membuat susunan tanda
+        kurung secara benar. Aturan tersebut tidak perlu mengetahui simbol
+        di sebelah kiri atau kanannya untuk mengganti satu non-terminal.
+        Inilah gagasan utama Context-Free Grammar.
+      </div>
+
+      <h3>Apa Itu Grammar?</h3>
+
+      <p>
+        Grammar adalah sekumpulan aturan yang menentukan bagaimana suatu
+        bahasa dibentuk. Grammar mengatur simbol apa yang dapat digunakan
+        dan bagaimana simbol tersebut disusun menjadi sebuah string.
+      </p>
+
+      <h3>Apa Itu Context-Free Grammar?</h3>
+
+      <p>
+        Context-Free Grammar (CFG) merupakan tata bahasa yang mempunyai
+        aturan produksi dengan bentuk:
+      </p>
+
+      <pre>A → α</pre>
+
+      <p>Keterangan:</p>
+
+      <ul>
+        <li><code>A</code> = satu simbol non-terminal.</li>
+        <li><code>→</code> = menghasilkan atau dapat diganti menjadi.</li>
+        <li><code>α</code> = rangkaian terminal dan/atau non-terminal, termasuk ε.</li>
+      </ul>
+
+      <p>
+        Artinya, satu simbol non-terminal dapat diganti dengan rangkaian
+        simbol lain tanpa bergantung pada simbol di sebelah kiri atau kanannya.
+      </p>
+
+      <h3>Komponen Context-Free Grammar</h3>
+
+      <p>CFG secara formal ditulis:</p>
+
+      <pre>G = (V, Σ, P, S)</pre>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Simbol</th>
+            <th>Pengertian</th>
+          </tr>
+          <tr>
+            <td>V</td>
+            <td>Himpunan non-terminal.</td>
+          </tr>
+          <tr>
+            <td>Σ</td>
+            <td>Himpunan terminal.</td>
+          </tr>
+          <tr>
+            <td>P</td>
+            <td>Himpunan aturan produksi.</td>
+          </tr>
+          <tr>
+            <td>S</td>
+            <td>Simbol awal (Start Symbol).</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Contoh Context-Free Grammar</h3>
+
+      <p>Diketahui aturan produksi berikut:</p>
+
+      <pre>S → aSb
+S → ε</pre>
+
+      <p>Grammar tersebut menghasilkan bahasa:</p>
+
+      <pre>L = {aⁿbⁿ | n ≥ 0}</pre>
+
+      <p>
+        Artinya, jumlah huruf <code>a</code> harus sama dengan jumlah huruf
+        <code>b</code>, dan seluruh huruf a harus muncul sebelum huruf b.
+      </p>
+
+      <h3>Contoh String yang Dihasilkan</h3>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>String</th>
+            <th>Status</th>
+          </tr>
+          <tr><td>ε</td><td>Diterima</td></tr>
+          <tr><td>ab</td><td>Diterima</td></tr>
+          <tr><td>aabb</td><td>Diterima</td></tr>
+          <tr><td>aaabbb</td><td>Diterima</td></tr>
+          <tr><td>aaaabbbb</td><td>Diterima</td></tr>
+          <tr><td>aab</td><td>Ditolak</td></tr>
+          <tr><td>abab</td><td>Ditolak</td></tr>
+          <tr><td>abb</td><td>Ditolak</td></tr>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ===================================================
+         BAGIAN 2: WHY
+         =================================================== -->
+
+    <section id="why">
+
+      <h2><small>Bagian 2</small>WHY: Mengapa Context-Free Language Dibutuhkan?</h2>
+
+      <h3>Mengapa Kita Membutuhkan CFL?</h3>
+
+      <p>
+        Tidak semua pola bahasa dapat dijelaskan menggunakan aturan sederhana
+        seperti Regular Language. Beberapa pola membutuhkan kemampuan untuk
+        mengenali struktur yang bersarang atau berulang secara bertingkat.
+      </p>
+
+      <p>Contohnya adalah susunan tanda kurung.</p>
+
+      <pre>()
+(())
+()()
+((()))
+(()())</pre>
+
+      <p>
+        Semua contoh tersebut mempunyai pasangan tanda kurung yang benar.
+        Namun, contoh berikut tidak valid:
+      </p>
+
+      <pre>)(
+(()
+())
+(()))</pre>
+
+      <p>
+        Untuk mengenali pola seperti ini, komputer perlu memperhatikan hubungan
+        antara tanda kurung pembuka dan penutup.
+      </p>
+
+      <h3>Keterbatasan Regular Language</h3>
+
+      <p>
+        Regular Language dapat mengenali banyak pola sederhana, tetapi tidak
+        dapat mengenali bahasa seperti:
+      </p>
+
+      <pre>L = {aⁿbⁿ | n ≥ 0}</pre>
+
+      <p>
+        dengan jumlah a dan b yang harus sama untuk n tanpa batas.
+        Pushdown Automaton dapat mengenali pola tersebut menggunakan stack.
+      </p>
+
+      <h3>Fungsi Utama Context-Free Language</h3>
+
+      <ul>
+        <li>Mengenali pola bahasa yang memiliki struktur bersarang.</li>
+        <li>Menjelaskan sintaks bahasa pemrograman.</li>
+        <li>Membantu proses parsing dalam compiler.</li>
+        <li>Membentuk struktur ekspresi matematika.</li>
+        <li>Menjadi dasar pengembangan parser dan interpreter.</li>
+      </ul>
+
+      <div class="note">
+        Intinya, CFL dibutuhkan ketika suatu bahasa mempunyai struktur yang
+        tidak cukup dijelaskan hanya dengan pola sederhana.
+      </div>
+
+    </section>
+
+    <!-- ===================================================
+         BAGIAN 3: HOW
+         =================================================== -->
+
+    <section id="how">
+
+      <h2><small>Bagian 3</small>HOW: Bagaimana Context-Free Language Bekerja?</h2>
+
+      <h3>Proses Pembentukan Bahasa</h3>
+
+      <p>
+        Context-Free Language bekerja menggunakan aturan produksi yang disebut
+        Context-Free Grammar. Proses pembentukan string dilakukan melalui
+        derivasi, yaitu mengganti simbol non-terminal berdasarkan aturan
+        produksi sampai menghasilkan string yang hanya terdiri dari terminal.
+      </p>
+
+      <h3>Contoh Proses Derivasi</h3>
+
+      <p>Diketahui grammar:</p>
+
+      <pre>S → aSb
+S → ε</pre>
+
+      <p>Kita ingin menghasilkan string <code>aabb</code>.</p>
+
+      <p><strong>Langkah 1: Mulai dari simbol awal</strong></p>
+
+      <pre>S</pre>
+
+      <p><strong>Langkah 2: Gunakan aturan pertama</strong></p>
+
+      <pre>S ⇒ aSb</pre>
+
+      <p><strong>Langkah 3: Gunakan aturan pertama kembali</strong></p>
+
+      <pre>aSb ⇒ aaSbb</pre>
+
+      <p><strong>Langkah 4: Gunakan aturan kedua</strong></p>
+
+      <pre>aaSbb ⇒ aaεbb</pre>
+
+      <p><strong>Hasil akhir</strong></p>
+
+      <pre>aabb</pre>
+
+      <div class="important">
+        <strong>Kesimpulan:</strong>
+        String aabb berhasil dibentuk oleh grammar tersebut sehingga
+        termasuk dalam bahasa yang dihasilkan CFG.
+      </div>
+
+      <h3>Alur Kerja Context-Free Language</h3>
+
+      <div class="flow">
+
+        <div class="flow-box">Simbol Awal (S)</div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box">Menerapkan Aturan Produksi</div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box">Proses Derivasi</div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box">Menghasilkan String Terminal</div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box" style="border-color:#5c8a93">
+          String Diperiksa: Diterima atau Ditolak
+        </div>
+
+      </div>
+
+      <h3>Terminal dan Non-Terminal</h3>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Jenis</th>
+            <th>Pengertian</th>
+            <th>Contoh</th>
+          </tr>
+          <tr>
+            <td>Terminal</td>
+            <td>Simbol akhir yang tidak diturunkan lagi.</td>
+            <td>a, b, +, (, )</td>
+          </tr>
+          <tr>
+            <td>Non-terminal</td>
+            <td>Simbol yang masih dapat diganti dengan aturan produksi.</td>
+            <td>S, A, B, E, T</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Apa Itu Parse Tree?</h3>
+
+      <p>
+        Parse Tree atau pohon parsing adalah representasi berbentuk pohon
+        yang menggambarkan bagaimana sebuah string dibentuk menggunakan
+        aturan produksi grammar.
+      </p>
+
+      <pre>          S
+        / | \
+       a  S  b
+         /|\
+        a S b
+          |
+          ε
+
+        Hasil: aabb</pre>
+
+      <p>
+        Parse Tree membantu memahami struktur pembentukan string dan
+        digunakan dalam proses syntax analysis pada compiler.
+      </p>
+
+    </section>
+
+    <!-- ===================================================
+         BAGIAN 4: PUSH DOWN AUTOMATON
+         =================================================== -->
+
+    <section id="pda">
+
+      <h2><small>Bagian 4</small>MESIN LOGIC: Pushdown Automaton (PDA)</h2>
+
+      <h3>WHAT: Apa Itu Pushdown Automaton?</h3>
+
+      <p>
+        <strong>Pushdown Automaton (PDA)</strong> merupakan model mesin
+        komputasi yang digunakan untuk mengenali Context-Free Language.
+        PDA mempunyai memori tambahan berupa Stack.
+      </p>
+
+      <p>
+        Berbeda dengan Finite Automaton yang hanya mempunyai sejumlah state,
+        PDA menggunakan stack untuk menyimpan informasi sementara selama
+        membaca input.
+      </p>
+
+      <h3>Tiga Bagian Utama PDA</h3>
+
+      <ul>
+        <li><strong>Input:</strong> rangkaian simbol yang akan dibaca.</li>
+        <li><strong>Finite Control:</strong> mengatur perpindahan state.</li>
+        <li><strong>Stack:</strong> menyimpan simbol sementara menggunakan prinsip LIFO.</li>
+      </ul>
+
+      <h3>Apa Itu LIFO?</h3>
+
+      <p>
+        LIFO merupakan singkatan dari Last In, First Out. Artinya,
+        data yang terakhir masuk akan menjadi data pertama yang dikeluarkan.
+      </p>
+
+      <div class="note">
+        Contoh sederhana: jika kita memasukkan A, kemudian B, kemudian C,
+        maka C harus dikeluarkan terlebih dahulu.
+      </div>
+
+      <h3>Ilustrasi Stack</h3>
+
+      <div class="stack">
+        <div class="stack-item">A</div>
+        <div class="stack-item">B</div>
+        <div class="stack-item top">C (TOP)</div>
+      </div>
+
+      <p style="text-align:center">
+        C adalah simbol terakhir yang masuk dan pertama dikeluarkan.
+      </p>
+
+      <h3>Komponen Formal PDA</h3>
+
+      <pre>M = (Q, Σ, Γ, δ, q₀, Z₀, F)</pre>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Simbol</th>
+            <th>Pengertian</th>
+          </tr>
+          <tr><td>Q</td><td>Himpunan state.</td></tr>
+          <tr><td>Σ</td><td>Alfabet input.</td></tr>
+          <tr><td>Γ</td><td>Alfabet stack.</td></tr>
+          <tr><td>δ</td><td>Fungsi transisi.</td></tr>
+          <tr><td>q₀</td><td>State awal.</td></tr>
+          <tr><td>Z₀</td><td>Simbol awal stack.</td></tr>
+          <tr><td>F</td><td>Himpunan state akhir.</td></tr>
+        </table>
+      </div>
+
+      <h3>HOW: Bagaimana PDA Bekerja?</h3>
+
+      <p>
+        PDA membaca input satu per satu, kemudian menentukan tindakan
+        berdasarkan simbol input, state saat ini, dan simbol paling atas
+        pada stack.
+      </p>
+
+      <h3>Tiga Operasi Utama Stack</h3>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Operasi</th>
+            <th>Fungsi</th>
+          </tr>
+          <tr>
+            <td>Push</td>
+            <td>Memasukkan simbol ke bagian atas stack.</td>
+          </tr>
+          <tr>
+            <td>Pop</td>
+            <td>Mengeluarkan simbol dari bagian atas stack.</td>
+          </tr>
+          <tr>
+            <td>No Operation</td>
+            <td>Tidak mengubah isi stack.</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Contoh: Mengenali Bahasa aⁿbⁿ</h3>
+
+      <pre>L = {aⁿbⁿ | n ≥ 1}</pre>
+
+      <p>
+        Bahasa ini mengharuskan jumlah huruf a sama dengan jumlah huruf b,
+        dengan seluruh a berada sebelum b.
+      </p>
+
+      <p>Misalnya input:</p>
+
+      <pre>aaabbb</pre>
+
+      <p>Proses kerja PDA:</p>
+
+      <ol>
+        <li>Membaca a pertama, lalu Push A ke stack.</li>
+        <li>Membaca a kedua, lalu Push A ke stack.</li>
+        <li>Membaca a ketiga, lalu Push A ke stack.</li>
+        <li>Membaca b pertama, lalu Pop satu A.</li>
+        <li>Membaca b kedua, lalu Pop satu A.</li>
+        <li>Membaca b ketiga, lalu Pop satu A.</li>
+        <li>Input habis dan stack kembali ke simbol dasar. String diterima.</li>
+      </ol>
+
+      <h3>Simulasi PDA Interaktif</h3>
+
+      <p>
+        Klik tombol berikut untuk melihat bagaimana stack berubah
+        ketika PDA membaca input aaabbb.
+      </p>
+
+      <div class="simulation">
+
+        <strong>Input: aaabbb</strong>
+
+        <div class="input-chars" id="inputChars">
+          <span class="char">a</span>
+          <span class="char">a</span>
+          <span class="char">a</span>
+          <span class="char">b</span>
+          <span class="char">b</span>
+          <span class="char">b</span>
+        </div>
+
+        <p id="simStep" style="text-align:center">
+          Langkah 0: Belum membaca input.
+        </p>
+
+        <p style="text-align:center">
+          <strong>Isi Stack</strong>
+        </p>
+
+        <div class="stack" id="stackView">
+          <div class="stack-item top">Z₀ (TOP)</div>
+        </div>
+
+        <div class="sim-buttons">
+          <button onclick="nextStep()" id="nextButton">
+            Langkah Berikutnya
+          </button>
+
+          <button class="secondary" onclick="resetSimulation()">
+            Ulangi
+          </button>
+        </div>
+
+        <div class="sim-result" id="simResult">
+          Status: Menunggu proses.
+        </div>
+
+      </div>
+
+      <h3>Perbedaan Finite Automaton dan PDA</h3>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Aspek</th>
+            <th>Finite Automaton</th>
+            <th>Pushdown Automaton</th>
+          </tr>
+          <tr>
+            <td>Memori</td>
+            <td>Tidak memiliki stack.</td>
+            <td>Memiliki stack.</td>
+          </tr>
+          <tr>
+            <td>Kemampuan</td>
+            <td>Mengenali Regular Language.</td>
+            <td>Mengenali CFL.</td>
+          </tr>
+          <tr>
+            <td>Struktur</td>
+            <td>State.</td>
+            <td>State dan stack.</td>
+          </tr>
+          <tr>
+            <td>Pola bersarang</td>
+            <td>Tidak dapat mengenali secara umum.</td>
+            <td>Dapat mengenali pola bersarang.</td>
+          </tr>
+          <tr>
+            <td>Contoh</td>
+            <td>Pola bilangan biner.</td>
+            <td>Kurung seimbang.</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Hubungan CFG dan PDA</h3>
+
+      <p>
+        CFG dan PDA mempunyai kemampuan yang setara dalam mendefinisikan
+        atau mengenali kelas bahasa Context-Free.
+      </p>
+
+      <pre>CFG ⇔ PDA</pre>
+
+      <ul>
+        <li>CFG digunakan untuk menghasilkan bahasa.</li>
+        <li>PDA digunakan untuk mengenali bahasa.</li>
+        <li>Setiap bahasa yang dihasilkan CFG dapat dikenali PDA.</li>
+        <li>Setiap bahasa yang dikenali PDA dapat dijelaskan dengan CFG.</li>
+      </ul>
+
+      <div class="important">
+        <strong>Ingat:</strong> CFG membentuk bahasa, sedangkan PDA
+        mengenali bahasa tersebut menggunakan stack.
+      </div>
+
+    </section>
+
+    <!-- ===================================================
+         BAGIAN 5: EXAMPLES
+         =================================================== -->
+
+    <section id="examples">
+
+      <h2><small>Bagian 5</small>EXAMPLES: Contoh Context-Free Language</h2>
+
+      <h3>Contoh 1: Bahasa dengan Jumlah a dan b Sama</h3>
+
+      <p>Diketahui grammar:</p>
+
+      <pre>S → aSb
+S → ε</pre>
+
+      <p>Bahasa yang dihasilkan:</p>
+
+      <pre>L = {aⁿbⁿ | n ≥ 0}</pre>
+
+      <p>Contoh derivasi:</p>
+
+      <pre>S
+⇒ aSb
+⇒ aaSbb
+⇒ aaaSbbb
+⇒ aaaεbbb
+⇒ aaabbb</pre>
+
+      <p>
+        Hasil akhirnya adalah aaabbb. String tersebut diterima karena
+        memiliki tiga huruf a dan tiga huruf b dalam urutan yang benar.
+      </p>
+
+      <h3>Contoh 2: Bahasa Tanda Kurung Seimbang</h3>
+
+      <p>Diketahui grammar:</p>
+
+      <pre>S → (S)S
+S → ε</pre>
+
+      <p>Contoh bahasa yang dihasilkan:</p>
+
+      <pre>()
+(())
+()()
+(()())
+((()))</pre>
+
+      <p>Contoh yang tidak diterima:</p>
+
+      <pre>)(
+(()
+())
+(()))</pre>
+
+      <p>
+        Setiap tanda kurung pembuka harus memiliki pasangan penutup
+        yang sesuai dan urutannya harus benar.
+      </p>
+
+      <h3>Contoh 3: Ekspresi Matematika</h3>
+
+      <p>Grammar untuk ekspresi matematika sederhana:</p>
+
+      <pre>E → E + T
+E → T
+T → T * F
+T → F
+F → (E)
+F → id</pre>
+
+      <p>Keterangan:</p>
+
+      <ul>
+        <li>E = Expression (ekspresi).</li>
+        <li>T = Term (suku).</li>
+        <li>F = Factor (faktor).</li>
+        <li>id = Identifier atau nama variabel.</li>
+      </ul>
+
+      <p>Contoh ekspresi valid:</p>
+
+      <pre>a + b
+a * b
+a + b * c
+(a + b) * c</pre>
+
+      <p>Contoh ekspresi tidak valid:</p>
+
+      <pre>a +
+* b
+a + * b</pre>
+
+      <h3>Contoh 4: Identifikasi Bahasa yang Diterima</h3>
+
+      <p>
+        Perhatikan tabel berikut berdasarkan grammar
+        L = {aⁿbⁿ | n ≥ 0}.
+      </p>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>String</th>
+            <th>Diterima?</th>
+            <th>Alasan</th>
+          </tr>
+          <tr>
+            <td>ab</td>
+            <td>Ya</td>
+            <td>1 a dan 1 b.</td>
+          </tr>
+          <tr>
+            <td>aabb</td>
+            <td>Ya</td>
+            <td>2 a dan 2 b.</td>
+          </tr>
+          <tr>
+            <td>aaabbb</td>
+            <td>Ya</td>
+            <td>3 a dan 3 b.</td>
+          </tr>
+          <tr>
+            <td>aab</td>
+            <td>Tidak</td>
+            <td>Jumlah berbeda.</td>
+          </tr>
+          <tr>
+            <td>abb</td>
+            <td>Tidak</td>
+            <td>Jumlah berbeda.</td>
+          </tr>
+          <tr>
+            <td>abab</td>
+            <td>Tidak</td>
+            <td>Urutan tidak sesuai.</td>
+          </tr>
+          <tr>
+            <td>ε</td>
+            <td>Ya</td>
+            <td>Memenuhi n = 0.</td>
+          </tr>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ===================================================
+         BAGIAN 6: PENERAPAN
+         =================================================== -->
+
+    <section id="penerapan">
+
+      <h2><small>Bagian 6</small>Pemanfaatan Teori Bahasa Formal dan Automata</h2>
+
+      <p>
+        Teori Bahasa Formal dan Automata bukan hanya mempelajari simbol,
+        grammar, dan mesin abstrak. Ilmu ini juga menjadi dasar dalam
+        pengembangan berbagai teknologi komputer.
+      </p>
+
+      <h3>1. Compiler dan Interpreter</h3>
+
+      <p>
+        Compiler merupakan program yang menerjemahkan kode sumber
+        (source code) menjadi bahasa mesin atau bentuk lain yang dapat
+        dijalankan komputer.
+      </p>
+
+      <p>Tahapan dalam compiler:</p>
+
+      <ol>
+        <li>
+          <strong>Lexical Analysis:</strong> mengenali token seperti keyword,
+          identifier, operator, dan angka. Tahap ini banyak menggunakan
+          Regular Expression dan Finite Automata.
+        </li>
+        <li>
+          <strong>Syntax Analysis:</strong> memeriksa apakah susunan kode
+          sesuai aturan grammar. Tahap ini menggunakan CFG dan Parser.
+        </li>
+        <li>
+          <strong>Semantic Analysis:</strong> memeriksa makna kode, seperti
+          kesesuaian tipe data dan deklarasi variabel.
+        </li>
+        <li>
+          <strong>Code Generation:</strong> menghasilkan kode yang dapat
+          dieksekusi.
+        </li>
+      </ol>
+
+      <p>Contoh kode Java:</p>
+
+      <pre>int nilai = 90;</pre>
+
+      <p>
+        Compiler memeriksa apakah susunan kode tersebut sesuai dengan
+        aturan sintaks bahasa Java.
+      </p>
+
+      <h3>2. Pengembangan Bahasa Pemrograman</h3>
+
+      <p>
+        Teori bahasa formal digunakan untuk menentukan aturan penulisan
+        bahasa pemrograman.
+      </p>
+
+      <ul>
+        <li>Java.</li>
+        <li>Python.</li>
+        <li>C++.</li>
+        <li>JavaScript.</li>
+      </ul>
+
+      <p>
+        Grammar menentukan bagaimana programmer dapat menuliskan perintah,
+        ekspresi, fungsi, dan struktur kontrol.
+      </p>
+
+      <h3>3. Validasi Struktur Data</h3>
+
+      <p>
+        Grammar dan automata dapat digunakan untuk memeriksa struktur
+        data yang memiliki pola bersarang.
+      </p>
+
+      <ul>
+        <li>JSON.</li>
+        <li>XML.</li>
+        <li>Struktur tanda kurung.</li>
+        <li>Nested Expression.</li>
+      </ul>
+
+      <p>Contoh JSON:</p>
+
+      <pre>{
+  "nama": "Dinda",
+  "nilai": {
+    "matematika": 90
+  }
+}</pre>
+
+      <p>
+        Struktur JSON mempunyai objek bersarang yang membutuhkan
+        pemeriksaan pasangan kurung dan susunan elemen yang benar.
+      </p>
+
+      <h3>4. Pengembangan Parser</h3>
+
+      <p>
+        Parser merupakan komponen program yang menganalisis susunan input
+        berdasarkan grammar.
+      </p>
+
+      <p>Contoh penerapannya:</p>
+
+      <ul>
+        <li>Parser kode program.</li>
+        <li>Parser ekspresi matematika.</li>
+        <li>Parser query SQL.</li>
+        <li>Parser dokumen terstruktur.</li>
+      </ul>
+
+      <p>
+        Parser dapat menghasilkan Parse Tree atau Syntax Tree untuk
+        menggambarkan struktur input.
+      </p>
+
+      <h3>5. Artificial Intelligence dan Natural Language Processing</h3>
+
+      <p>
+        Teori bahasa formal dapat membantu pemodelan struktur kalimat
+        dan analisis sintaks bahasa alami.
+      </p>
+
+      <ul>
+        <li>Analisis struktur kalimat.</li>
+        <li>Pengenalan pola bahasa.</li>
+        <li>Pemrosesan perintah berbasis teks.</li>
+        <li>Pengembangan sistem pemahaman bahasa.</li>
+      </ul>
+
+      <p>
+        Namun, pemahaman bahasa alami modern membutuhkan pendekatan yang
+        lebih luas daripada CFG saja.
+      </p>
+
+      <h3>6. Keamanan dan Validasi Input</h3>
+
+      <p>
+        Automata dan bahasa formal dapat dimanfaatkan untuk memeriksa
+        format input.
+      </p>
+
+      <ul>
+        <li>Validasi format email.</li>
+        <li>Pengecekan format kode.</li>
+        <li>Pengenalan pola karakter.</li>
+        <li>Pemeriksaan struktur input bertingkat.</li>
+      </ul>
+
+      <h3>Ringkasan Pemanfaatan</h3>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Konsep</th>
+            <th>Pemanfaatan</th>
+          </tr>
+          <tr>
+            <td>Regular Expression</td>
+            <td>Pencarian dan validasi pola teks.</td>
+          </tr>
+          <tr>
+            <td>Finite Automata</td>
+            <td>Lexical Analyzer.</td>
+          </tr>
+          <tr>
+            <td>Context-Free Grammar</td>
+            <td>Aturan sintaks bahasa pemrograman.</td>
+          </tr>
+          <tr>
+            <td>Pushdown Automaton</td>
+            <td>Pengenalan struktur bersarang.</td>
+          </tr>
+          <tr>
+            <td>Parse Tree</td>
+            <td>Representasi struktur sintaks.</td>
+          </tr>
+          <tr>
+            <td>Turing Machine</td>
+            <td>Model komputasi umum.</td>
+          </tr>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ===================================================
+         BAGIAN 7: KONSEP PENTING
+         =================================================== -->
+
+    <section id="konsep">
+
+      <h2><small>Bagian 7</small>Konsep Penting yang Harus Dipahami</h2>
+
+      <p>
+        Berikut istilah-istilah yang sering muncul dalam pembelajaran
+        Context-Free Language.
+      </p>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Istilah</th>
+            <th>Penjelasan</th>
+          </tr>
+          <tr>
+            <td>CFG</td>
+            <td>Tata bahasa bebas konteks.</td>
+          </tr>
+          <tr>
+            <td>CFL</td>
+            <td>Bahasa yang dihasilkan CFG.</td>
+          </tr>
+          <tr>
+            <td>Terminal</td>
+            <td>Simbol akhir yang tidak dapat diturunkan lagi.</td>
+          </tr>
+          <tr>
+            <td>Non-terminal</td>
+            <td>Simbol yang dapat diganti berdasarkan produksi.</td>
+          </tr>
+          <tr>
+            <td>Production Rule</td>
+            <td>Aturan pembentukan string.</td>
+          </tr>
+          <tr>
+            <td>Start Symbol</td>
+            <td>Simbol awal grammar.</td>
+          </tr>
+          <tr>
+            <td>Derivation</td>
+            <td>Proses menghasilkan string.</td>
+          </tr>
+          <tr>
+            <td>Parse Tree</td>
+            <td>Pohon yang menggambarkan proses derivasi.</td>
+          </tr>
+          <tr>
+            <td>PDA</td>
+            <td>Mesin pengenal Context-Free Language.</td>
+          </tr>
+          <tr>
+            <td>Stack</td>
+            <td>Memori dengan prinsip LIFO.</td>
+          </tr>
+          <tr>
+            <td>Push</td>
+            <td>Memasukkan simbol ke stack.</td>
+          </tr>
+          <tr>
+            <td>Pop</td>
+            <td>Mengeluarkan simbol dari stack.</td>
+          </tr>
+          <tr>
+            <td>ε</td>
+            <td>String kosong.</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Perbedaan CFG, CFL, dan PDA</h3>
+
+      <ul>
+        <li><strong>CFG:</strong> aturan atau tata bahasa untuk membentuk string.</li>
+        <li><strong>CFL:</strong> kumpulan string yang dapat dibentuk oleh CFG.</li>
+        <li><strong>PDA:</strong> mesin komputasi yang mengenali CFL menggunakan stack.</li>
+      </ul>
+
+      <pre>CFG = Resep untuk membuat bahasa.
+CFL = Kumpulan hasil yang bisa dibuat.
+PDA = Mesin untuk memeriksa hasil tersebut.</pre>
+
+    </section>
+
+    <!-- ===================================================
+         BAGIAN 8: LATIHAN
+         =================================================== -->
+
+    <section id="latihan">
+
+      <h2><small>Bagian 8</small>Latihan Soal Pemahaman</h2>
+
+      <p>
+        Gunakan soal berikut untuk menguji pemahaman materi.
+        Pilih jawaban yang menurutmu paling tepat, kemudian klik
+        tombol periksa jawaban.
+      </p>
+
+      <div id="quizContainer"></div>
+
+      <button onclick="checkQuiz()" id="checkQuizButton">
+        Periksa Jawaban
+      </button>
+
+      <div id="quizResult" class="note" style="display:none"></div>
+
+    </section>
+
+    <!-- ===================================================
+         BAGIAN 9: REFERENSI
+         =================================================== -->
+
+    <section id="referensi">
+
+      <h2><small>Bagian 9</small>Referensi Ilmiah</h2>
+
+      <p>
+        Berikut referensi buku dan materi akademik yang dapat digunakan
+        untuk memperdalam Context-Free Language, Context-Free Grammar,
+        dan Pushdown Automaton.
+      </p>
+
+      <ul class="refs">
+
+        <li>
+          Hopcroft, J. E., Motwani, R., &amp; Ullman, J. D. (2007).
+          <em>Introduction to Automata Theory, Languages, and Computation</em>
+          (3rd ed.). Pearson/Addison-Wesley.
+        </li>
+
+        <li>
+          Sipser, M. (2012).
+          <em>Introduction to the Theory of Computation</em>
+          (3rd ed.). Cengage Learning.
+        </li>
+
+        <li>
+          D'Alessandro, B. (n.d.).
+          <em>Context-Free Grammars and Pushdown Automata</em>.
+          University of Illinois Chicago.
+          <a href="https://www.cs.uic.edu/" target="_blank" rel="noopener">
+            University of Illinois Chicago
+          </a>.
+        </li>
+
+        <li>
+          Indian Institute of Technology Bombay.
+          <em>CS 208: Automata Theory and Logic, Lecture 6:
+          Context-Free Grammar</em>.
+          <a href="https://www.cse.iitb.ac.in/" target="_blank" rel="noopener">
+            IIT Bombay
+          </a>.
+        </li>
+
+        <li>
+          University of Manitoba.
+          <em>COMP 3030: Automata Theory and Formal Languages</em>.
+          <a href="https://umanitoba.ca/" target="_blank" rel="noopener">
+            University of Manitoba
+          </a>.
+        </li>
+
+        <li>
+          Linz, P. (2017).
+          <em>An Introduction to Formal Languages and Automata</em>
+          (6th ed.). Jones &amp; Bartlett Learning.
+        </li>
+
+      </ul>
+
+      <div class="note">
+        <strong>Catatan:</strong> Referensi utama yang disarankan untuk
+        pembelajaran CFG dan PDA adalah buku Hopcroft, Motwani, dan Ullman,
+        khususnya bab mengenai Context-Free Grammars and Languages serta
+        Pushdown Automata.
+      </div>
+
+    </section>
+
+    <!-- ===================================================
+         BAGIAN 10: KESIMPULAN
+         =================================================== -->
+
+    <section id="kesimpulan">
+
+      <h2><small>Bagian 10</small>Kesimpulan</h2>
+
+      <p>
+        Context-Free Language merupakan salah satu kelas bahasa formal
+        yang digunakan untuk menggambarkan struktur bahasa yang lebih
+        kompleks daripada Regular Language.
+      </p>
+
+      <h3>Hal-hal Utama yang Harus Diingat</h3>
+
+      <ol>
+        <li>CFL dibentuk menggunakan Context-Free Grammar (CFG).</li>
+        <li>CFG memiliki aturan produksi dengan satu non-terminal di sisi kiri.</li>
+        <li>Derivation adalah proses pembentukan string berdasarkan aturan produksi.</li>
+        <li>PDA merupakan mesin yang mengenali CFL dengan bantuan stack.</li>
+        <li>Stack menggunakan prinsip LIFO.</li>
+        <li>CFG dan PDA memiliki kemampuan yang setara dalam mengenali CFL.</li>
+        <li>Penerapannya meliputi compiler, parser, bahasa pemrograman, validasi struktur data, dan pemrosesan bahasa.</li>
+      </ol>
+
+      <h3>Inti Materi untuk UAS</h3>
+
+      <pre>CFG → CFL ⇔ PDA</pre>
+
+      <div class="important">
+        CFG membentuk bahasa, CFL merupakan bahasa yang dihasilkan,
+        sedangkan PDA mengenali bahasa tersebut menggunakan stack.
+      </div>
+
+      <p>
+        Jangan hanya menghafalkan definisi. Pahami bagaimana aturan
+        produksi menghasilkan string dan bagaimana PDA menggunakan
+        stack untuk mengenali string tersebut.
+      </p>
+
+    </section>
+
+  </main>
+
+  <!-- =====================================================
+       FOOTER DAN MEDIA SOSIAL
+       ===================================================== -->
+
+  <footer>
+
+    <div class="wrap">
+
+      <p class="jejak">
+        Ayo ngobrol atau intip karya lainnya di sini:
+      </p>
+
+      <div class="sosmed">
+
+        <!-- Instagram -->
+        <a href="https://www.instagram.com/dinda_noraini/"
+           target="_blank" rel="noopener"
+           aria-label="Instagram">
+
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+          </svg>
+
+          Instagram
+        </a>
+
+        <!-- GitHub -->
+        <a href="https://github.com/din06-stack"
+           target="_blank" rel="noopener"
+           aria-label="GitHub">
+
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.1-1.46-1.1-1.46-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.9.83.09-.64.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/>
+          </svg>
+
+          GitHub
+        </a>
+
+        <!-- LinkedIn -->
+        <a href="https://www.linkedin.com/in/dinda-noraini/"
+           target="_blank" rel="noopener"
+           aria-label="LinkedIn">
+
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3 9h3v12H3V9zm6 0h2.9v1.7c.5-.9 1.7-2 3.6-2 3.4 0 4 2.2 4 5.1V21h-3v-6.1c0-1.5 0-3.3-2-3.3s-2.4 1.6-2.4 3.2V21H9V9z"/>
+          </svg>
+
+          LinkedIn
+        </a>
+
+      </div>
+
+      <p>
+        Dibuat sebagai catatan belajar Teori Bahasa Formal dan Automata.
+      </p>
+
+      <p>
+        Selamat memahami, satu konsep demi satu konsep.
+      </p>
+
+      <p style="font:500 .8rem Jost,sans-serif;opacity:.8">
+        CONTEXT-FREE LANGUAGE | FORMAL LANGUAGES & AUTOMATA
+      </p>
+
+    </div>
+
+  </footer>
+
+  <!-- =====================================================
+       JAVASCRIPT
+       ===================================================== -->
+
+  <script>
+
+    /* =====================================================
+       1. MODE LAYAR PENUH
+       ===================================================== */
+
+    const sections = document.querySelectorAll("main > section");
+
+    function tutup() {
+
+      sections.forEach(function(section) {
+
+        section.classList.remove("fs");
+
+        const button = section.querySelector(".fsbtn");
+
+        if (button) {
+          button.textContent = "Layar penuh";
+        }
+
+      });
+
+      document.body.classList.remove("nofs");
+    }
+
+    sections.forEach(function(section) {
+
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "fsbtn";
+      button.textContent = "Layar penuh";
+
+      button.addEventListener("click", function() {
+
+        const isActive = section.classList.contains("fs");
+
+        tutup();
+
+        if (!isActive) {
+
+          section.classList.add("fs");
+
+          button.textContent = "Tutup";
+
+          document.body.classList.add("nofs");
+
+          section.scrollTop = 0;
+        }
+
+      });
+
+      section.insertBefore(button, section.firstChild);
+
+    });
+
+    document.addEventListener("keydown", function(event) {
+
+      if (event.key === "Escape") {
+        tutup();
+      }
+
+    });
+
+
+    /* =====================================================
+       2. MODE TEMA TERANG DAN GELAP
+       ===================================================== */
+
+    function toggleTheme() {
+
+      const root = document.documentElement;
+
+      const current = root.getAttribute("data-theme");
+
+      const next = current === "dark" ? "light" : "dark";
+
+      root.setAttribute("data-theme", next);
+
+      document.getElementById("themeToggle").textContent =
+        next === "dark" ? "☀ Tema" : "☾ Tema";
+
+    }
+
+
+    /* =====================================================
+       3. SIMULASI PUSH DOWN AUTOMATON
+       ===================================================== */
+
+    const simulationSteps = [
+
+      {
+        action: "Push A",
+        stack: ["Z₀", "A"],
+        description: "Langkah 1: Membaca a pertama, Push A."
+      },
+
+      {
+        action: "Push A",
+        stack: ["Z₀", "A", "A"],
+        description: "Langkah 2: Membaca a kedua, Push A."
+      },
+
+      {
+        action: "Push A",
+        stack: ["Z₀", "A", "A", "A"],
+        description: "Langkah 3: Membaca a ketiga, Push A."
+      },
+
+      {
+        action: "Pop A",
+        stack: ["Z₀", "A", "A"],
+        description: "Langkah 4: Membaca b pertama, Pop A."
+      },
+
+      {
+        action: "Pop A",
+        stack: ["Z₀", "A"],
+        description: "Langkah 5: Membaca b kedua, Pop A."
+      },
+
+      {
+        action: "Pop A",
+        stack: ["Z₀"],
+        description: "Langkah 6: Membaca b ketiga, Pop A."
+      }
+
+    ];
+
+    let currentStep = 0;
+
+    function renderSimulation() {
+
+      const chars = document.querySelectorAll(".char");
+
+      chars.forEach(function(char, index) {
+
+        char.classList.remove("done", "current");
+
+        if (index < currentStep) {
+          char.classList.add("done");
+        }
+
+        if (index === currentStep && currentStep < 6) {
+          char.classList.add("current");
+        }
+
+      });
+
+      const stackView = document.getElementById("stackView");
+
+      const simStep = document.getElementById("simStep");
+
+      const simResult = document.getElementById("simResult");
+
+      const nextButton = document.getElementById("nextButton");
+
+      stackView.innerHTML = "";
+
+      let stack = currentStep === 0
+        ? ["Z₀"]
+        : simulationSteps[currentStep - 1].stack;
+
+      stack.slice().reverse().forEach(function(item, index) {
+
+        const element = document.createElement("div");
+
+        element.className = "stack-item";
+
+        if (index === 0) {
+          element.classList.add("top");
+          element.textContent = item + " (TOP)";
+        } else {
+          element.textContent = item;
+        }
+
+        stackView.appendChild(element);
+
+      });
+
+      if (currentStep === 0) {
+
+        simStep.textContent = "Langkah 0: Belum membaca input.";
+
+        simResult.textContent = "Status: Menunggu proses.";
+
+      } else if (currentStep < 6) {
+
+        simStep.textContent =
+          simulationSteps[currentStep - 1].description;
+
+        simResult.textContent =
+          "Stack sedang diproses. Input belum selesai.";
+
+      } else {
+
+        simStep.textContent =
+          "Langkah 6: Semua input telah dibaca.";
+
+        simResult.textContent =
+          "DITERIMA! Semua simbol A berhasil dipasangkan.";
+
+      }
+
+      nextButton.disabled = currentStep === 6;
+
+      nextButton.textContent =
+        currentStep === 6
+          ? "Selesai"
+          : "Langkah Berikutnya";
+
+    }
+
+    function nextStep() {
+
+      if (currentStep < 6) {
+        currentStep++;
+        renderSimulation();
+      }
+
+    }
+
+    function resetSimulation() {
+
+      currentStep = 0;
+
+      renderSimulation();
+
+    }
+
+    renderSimulation();
+
+
+    /* =====================================================
+       4. KUIS INTERAKTIF
+       ===================================================== */
+
+    const questions = [
+
+      {
+        question: "Apa kepanjangan dari CFL?",
+        options: [
+          "Computer Formal Language",
+          "Context-Free Language",
+          "Context Final Logic",
+          "Control Flow Language"
+        ],
+        answer: 1,
+        explanation:
+          "CFL adalah Context-Free Language atau Bahasa Bebas Konteks."
+      },
+
+      {
+        question: "Apa bentuk umum aturan produksi CFG?",
+        options: [
+          "AB → A",
+          "A → α",
+          "a → S",
+          "S → Q"
+        ],
+        answer: 1,
+        explanation:
+          "Sisi kiri aturan produksi CFG harus berupa satu simbol non-terminal."
+      },
+
+      {
+        question: "Mesin yang digunakan untuk mengenali CFL adalah ...",
+        options: [
+          "Finite Automaton",
+          "Pushdown Automaton",
+          "Binary Search",
+          "Compiler saja"
+        ],
+        answer: 1,
+        explanation:
+          "PDA menggunakan stack untuk mengenali bahasa Context-Free."
+      },
+
+      {
+        question: "Apa fungsi stack pada PDA?",
+        options: [
+          "Menyimpan memori tambahan",
+          "Menghapus seluruh input",
+          "Mengubah terminal menjadi angka",
+          "Menghentikan komputer"
+        ],
+        answer: 0,
+        explanation:
+          "Stack menyimpan simbol sementara dengan prinsip LIFO."
+      },
+
+      {
+        question: "Bahasa L = {aⁿbⁿ | n ≥ 0}. String mana yang diterima?",
+        options: [
+          "aab",
+          "aaabbb",
+          "abb",
+          "abab"
+        ],
+        answer: 1,
+        explanation:
+          "aaabbb memiliki tiga a diikuti tiga b."
+      },
+
+      {
+        question: "Operasi untuk memasukkan simbol ke stack disebut ...",
+        options: [
+          "Pop",
+          "Push",
+          "Parse",
+          "Derivation"
+        ],
+        answer: 1,
+        explanation:
+          "Push memasukkan simbol ke bagian atas stack."
+      },
+
+      {
+        question: "Apa hubungan CFG dengan PDA?",
+        options: [
+          "Tidak berhubungan",
+          "CFG selalu lebih kuat",
+          "Keduanya setara dalam mengenali CFL",
+          "PDA hanya mengenali Regular Language"
+        ],
+        answer: 2,
+        explanation:
+          "CFG dan PDA mempunyai kemampuan yang setara untuk kelas CFL."
+      },
+
+      {
+        question: "Tahap compiler yang memeriksa struktur sintaks kode disebut ...",
+        options: [
+          "Lexical Analysis",
+          "Syntax Analysis",
+          "Code Generation",
+          "Execution"
+        ],
+        answer: 1,
+        explanation:
+          "Syntax Analysis menggunakan grammar dan parser untuk memeriksa susunan token."
+      }
+
+    ];
+
+    const quizContainer = document.getElementById("quizContainer");
+
+    questions.forEach(function(question, index) {
+
+      const wrapper = document.createElement("div");
+
+      wrapper.style.margin = "22px 0";
+      wrapper.style.padding = "15px";
+      wrapper.style.background = "var(--code)";
+      wrapper.style.borderRadius = "12px";
+      wrapper.style.border = "1px solid var(--line)";
+
+      const title = document.createElement("p");
+
+      title.innerHTML =
+        "<strong>" + (index + 1) + ". " +
+        question.question + "</strong>";
+
+      wrapper.appendChild(title);
+
+      question.options.forEach(function(option, optionIndex) {
+
+        const label = document.createElement("label");
+
+        label.style.display = "block";
+        label.style.margin = "8px 0";
+        label.style.cursor = "pointer";
+
+        const radio = document.createElement("input");
+
+        radio.type = "radio";
+        radio.name = "question" + index;
+        radio.value = optionIndex;
+
+        label.appendChild(radio);
+
+        label.appendChild(
+          document.createTextNode(
+            " " + String.fromCharCode(65 + optionIndex) +
+            ". " + option
+          )
+        );
+
+        wrapper.appendChild(label);
+
+      });
+
+      const explanation = document.createElement("div");
+
+      explanation.id = "explanation" + index;
+      explanation.style.marginTop = "10px";
+      explanation.style.display = "none";
+
+      wrapper.appendChild(explanation);
+
+      quizContainer.appendChild(wrapper);
+
+    });
+
+    function checkQuiz() {
+
+      let score = 0;
+
+      let answered = 0;
+
+      questions.forEach(function(question, index) {
+
+        const selected = document.querySelector(
+          'input[name="question' + index + '"]:checked'
+        );
+
+        const explanation = document.getElementById(
+          "explanation" + index
+        );
+
+        explanation.style.display = "block";
+
+        if (selected) {
+
+          answered++;
+
+          if (Number(selected.value) === question.answer) {
+
+            score++;
+
+            explanation.innerHTML =
+              '<span style="color:#27834a"><strong>Benar!</strong></span> ' +
+              question.explanation;
+
+          } else {
+
+            explanation.innerHTML =
+              '<span style="color:#b23b2b"><strong>Belum tepat.</strong></span> ' +
+              "Jawaban benar: " +
+              question.options[question.answer] +
+              ". " + question.explanation;
+
+          }
+
+        } else {
+
+          explanation.innerHTML =
+            '<span style="color:#b23b2b"><strong>Belum dijawab.</strong></span> ' +
+            "Jawaban benar: " +
+            question.options[question.answer] +
+            ". " + question.explanation;
+
+        }
+
+      });
+
+      const result = document.getElementById("quizResult");
+
+      result.style.display = "block";
+
+      result.innerHTML =
+        "<strong>Hasil Kuis</strong><br>" +
+        "Soal dijawab: " + answered + "/8<br>" +
+        "Jawaban benar: " + score + "/8<br>" +
+        "Nilai: " + (score / 8 * 100) + "/100";
+
+      document.getElementById("checkQuizButton").textContent =
+        "Periksa Ulang";
+
+    }
+
+  </script>
+
+</body>
+</html>
