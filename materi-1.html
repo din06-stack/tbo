@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Pengaturan dasar: pengkodean karakter & tampilan responsif -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- Judul tab browser -->
+  <title>Selamat Datang di Dunia Bahasa Formal &amp; Automata</title>
+
+  <!-- Font Google: Jost (menu/label), Ruslan Display (judul), Source Serif 4 (isi) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Ruslan+Display&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+
+  <!-- Seluruh gaya (CSS) halaman -->
+  <style>
+    /* =====================================================
+       1. VARIABEL WARNA & TEMA
+       ===================================================== */
+
+    /* Tema terang (bawaan) + ruang aman untuk layar berponi/notch */
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      --bg: #fbf3e4;
+      --rust: #a63f2a;
+      --ink: #3b2b25;
+      --soft: #6b5a50;
+      --panel: #a9c6cc;
+      --card: #efdbbb;
+      --line: #cfb48e;
+      --code: #fbf3e4;
+      --hl: #e9b872;
+      --acc: #a63f2a;
+      color-scheme: light;
+    }
+
+    /* Tema gelap otomatis mengikuti pengaturan sistem (kecuali dipaksa terang) */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #241a17;
+        --rust: #e08a6f;
+        --ink: #f3e7d6;
+        --soft: #c3b19f;
+        --panel: #2f4b52;
+        --card: #33241f;
+        --line: #58423a;
+        --code: #3d2c26;
+        --hl: #8a5a2a;
+        --acc: #e08a6f;
+        color-scheme: dark;
+      }
+    }
+
+    /* Tema gelap manual lewat atribut data-theme="dark" */
+    :root[data-theme="dark"] {
+      --bg: #241a17;
+      --rust: #e08a6f;
+      --ink: #f3e7d6;
+      --soft: #c3b19f;
+      --panel: #2f4b52;
+      --card: #33241f;
+      --line: #58423a;
+      --code: #3d2c26;
+      --hl: #8a5a2a;
+      --acc: #e08a6f;
+      color-scheme: dark;
+    }
+
+    /* =====================================================
+       2. DASAR / RESET
+       ===================================================== */
+
+    /* Scroll halus saat klik tautan anchor.
+       scroll-padding-top = jarak aman agar judul tidak tertutup navigasi menempel */
+    html {
+      scroll-padding-top: 80px;
+      scroll-behavior: smooth;
+    }
+
+    /* Ukuran elemen mencakup padding & border */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Warna, font, dan jarak baris default halaman */
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 17px/1.7 "Source Serif 4", Georgia, serif;
+    }
+
+    /* Pembungkus konten agar tidak terlalu lebar & tetap di tengah */
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* =====================================================
+       3. NAVIGASI ATAS (MENEMPEL SAAT SCROLL)
+       ===================================================== */
+
+    /* Header menempel di atas layar, tidak ikut tergulung */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 200;                         /* selalu di atas konten saat halaman di-scroll */
+      background: var(--bg);
+      border-bottom: 1.5px solid var(--line);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+    }
+
+    /* Ruang untuk bar menu fixed agar tidak menutupi bagian awal halaman */
+    body {
+      padding-top: 64px;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      font: 500 .78rem "Jost", system-ui, sans-serif;
+      letter-spacing: .06em;
+    }
+
+    .top a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .top .links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .top a:hover,
+    .top a:focus-visible {
+      color: var(--rust);
+      outline-offset: 3px;
+    }
+
+    /* =====================================================
+       4. HERO (BAGIAN PEMBUKA) & TIPOGRAFI JUDUL
+       ===================================================== */
+
+    /* Dua kolom: teks di kiri, ilustrasi di kanan */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 10px;
+      align-items: center;
+      padding: 34px 0 64px;
+      min-height: 380px;
+    }
+
+    /* Font dekoratif untuk judul */
+    .display,
+    h2,
+    h3 {
+      font-family: "Ruslan Display", "Playfair Display", Georgia, serif;
+      font-weight: 400;
+    }
+
+    /* Judul utama, ukurannya menyesuaikan lebar layar */
+    h1 {
+      font: 400 clamp(2.3rem, 6.5vw, 4.4rem)/1.05 "Ruslan Display", Georgia, serif;
+      color: var(--rust);
+      margin: 0 0 16px;
+    }
+
+    /* Paragraf pembuka di bawah judul */
+    .lead {
+      color: var(--soft);
+      max-width: 46ch;
+      margin: 0;
+    }
+
+    /* Ilustrasi SVG responsif */
+    .art {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* =====================================================
+       5. PANEL BIRU & KARTU LENGKUNG (MENU 4 BAGIAN)
+       ===================================================== */
+
+    .panel {
+      background: var(--panel);
+      border-radius: 28px 28px 0 0;
+      padding: 44px 18px 34px;
+      margin-top: 0;
+    }
+
+    .panel>h2.center {
+      text-align: center;
+      color: #1f2f33;
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      margin: 0 0 26px;
+      letter-spacing: .04em;
+    }
+
+    /* Judul panel dibuat terang saat mode gelap */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .panel>h2.center {
+        color: #f3e7d6;
+      }
+    }
+
+    /* Grid 4 kolom untuk kartu lengkung */
+    .arches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .arch {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 8px 8px 14px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--ink);
+      font: 600 .9rem "Jost", system-ui, sans-serif;
+    }
+
+    /* Bagian atas kartu yang berbentuk kubah berisi simbol */
+    .arch .dome {
+      height: 118px;
+      border-radius: 70px 70px 8px 8px;
+      display: grid;
+      place-items: center;
+      color: #fffaf0;
+      font: 400 2.4rem "Ruslan Display", Georgia, serif;
+      margin-bottom: 10px;
+    }
+
+    /* Warna gradasi berbeda untuk tiap kubah */
+    .arch:nth-child(1) .dome { background: linear-gradient(160deg, #c4573b, #7d2c1c); }
+    .arch:nth-child(2) .dome { background: linear-gradient(160deg, #d89a4a, #a8622a); }
+    .arch:nth-child(3) .dome { background: linear-gradient(160deg, #5c8a93, #2f545c); }
+    .arch:nth-child(4) .dome { background: linear-gradient(160deg, #8a6a8f, #503a56); }
+
+    .arch:hover,
+    .arch:focus-visible {
+      outline: 2px solid var(--rust);
+      outline-offset: 3px;
+    }
+
+    /* =====================================================
+       6. KARTU KONTEN (SECTION) & TEKS ISI
+       ===================================================== */
+
+    section {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px 26px;
+      margin: 22px auto;
+      max-width: 800px;
+      box-shadow: 0 2px 0 var(--line);
+    }
+
+    h2 {
+      font-size: 1.9rem;
+      line-height: 1.15;
+      margin: 0 0 4px;
+      color: var(--rust);
+    }
+
+    /* Label kecil ("Bagian 0", dst.) di atas judul h2 */
+    h2 small {
+      display: block;
+      font: italic 400 .95rem "Source Serif 4", serif;
+      color: var(--soft);
+      margin-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      margin: 26px 0 6px;
+      color: var(--rust);
+    }
+
+    p {
+      margin: .6em 0;
+    }
+
+    /* =====================================================
+       7. KODE & TABEL
+       ===================================================== */
+
+    code,
+    pre {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: .86rem;
+    }
+
+    /* Kode sebaris */
+    code {
+      background: var(--code);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* Blok kode, bisa digeser horizontal jika terlalu lebar */
+    pre {
+      background: var(--code);
+      padding: 14px 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+
+    /* Pembungkus tabel agar bisa digeser di layar kecil */
+    .scroll {
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 540px;
+      font-size: .9rem;
+      line-height: 1.45;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--code);
+    }
+
+    /* =====================================================
+       8. CATATAN, DETAILS, DAN DAFTAR
+       ===================================================== */
+
+    /* Kotak catatan dengan garis aksen di kiri */
+    .note {
+      border-left: 4px solid var(--rust);
+      background: var(--code);
+      padding: 10px 14px;
+      border-radius: 0 12px 12px 0;
+      margin: 14px 0;
+    }
+
+    /* Blok lipat (accordion) */
+    details {
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 12px 0;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--rust);
+    }
+
+    ul {
+      padding-left: 1.2em;
+    }
+
+    li {
+      margin: .25em 0;
+    }
+
+    /* =====================================================
+       9. KOTAK VIDEO PENJELASAN
+       ===================================================== */
+
+    /* Kotak dengan rasio 16:9 yang mengikuti lebar layar */
+    .video-box {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--code);
+      border: 1.5px solid var(--line);
+      margin: 12px 0 6px;
+    }
+
+    /* Video / iframe memenuhi seluruh kotak */
+    .video-box iframe,
+    .video-box video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Keterangan kecil di bawah video */
+    .video-ket {
+      font-size: .9rem;
+      color: var(--soft);
+      margin-top: 4px;
+    }
+
+    /* =====================================================
+       11. DAFTAR REFERENSI (gaya sitasi APA)
+       ===================================================== */
+
+    /* Daftar tanpa nomor, baris kedua dst. menjorok ke dalam (hanging indent) */
+    .refs {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0;
+    }
+
+    .refs li {
+      padding-left: 2em;
+      text-indent: -2em;
+      margin: .8em 0;
+      line-height: 1.6;
+      overflow-wrap: anywhere;   /* cegah teks panjang melebar keluar kartu */
+    }
+
+    /* =====================================================
+       12. FOOTER & TAUTAN MEDIA SOSIAL
+       ===================================================== */
+
+    .sosmed {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 0 0 18px;
+    }
+
+    /* Tombol sosial berbentuk pil */
+    .sosmed a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 600 .95rem "Jost", system-ui, sans-serif;
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--card);
+      border: 1.5px solid var(--rust);
+      padding: 9px 18px;
+      border-radius: 99px;
+    }
+
+    .sosmed a:hover,
+    .sosmed a:focus-visible {
+      background: var(--rust);
+      color: var(--card);
+      outline: 2px solid var(--rust);
+      outline-offset: 3px;
+    }
+
+    /* Ikon mengikuti warna teks */
+    .sosmed svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .jejak {
+      font: italic 400 1rem "Source Serif 4", serif;
+      margin: 0 0 14px;
+    }
+
+    footer {
+      background: var(--panel);
+      padding: 10px 0 50px;
+      color: var(--ink);
+      font-size: .9rem;
+      text-align: center;
+    }
+
+    /* =====================================================
+       13. LAYOUT TAMBAHAN: <main> & SECTION
+       ===================================================== */
+
+    /* Section jadi acuan posisi untuk tombol layar penuh */
+    section {
+      position: relative;
+    }
+
+    main {
+      background: var(--panel);
+      padding: 0 16px 16px;
+    }
+
+    /* Section di dalam <main> dibuat lebih lebar & lega */
+    main>section {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto 28px;
+      border-radius: 24px;
+      box-shadow: 0 4px 0 var(--line);
+      background: var(--card);
+      padding: 48px clamp(20px, 5vw, 56px);
+    }
+
+    /* =====================================================
+       14. TOMBOL & MODE LAYAR PENUH
+       ===================================================== */
+
+    /* Tombol "Layar penuh" di pojok kanan atas tiap section */
+    .fsbtn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      font: 600 .8rem "Jost", system-ui, sans-serif;
+      color: var(--rust);
+      background: transparent;
+      border: 1.5px solid var(--rust);
+      border-radius: 99px;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+
+    .fsbtn:hover,
+    .fsbtn:focus-visible {
+      background: var(--rust);
+      color: var(--card);
+      outline: 2px solid var(--rust);
+      outline-offset: 3px;
+    }
+
+    /* Section dalam mode layar penuh (kelas .fs ditambah lewat JavaScript) */
+    section.fs {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      max-width: none !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      overflow-y: auto;
+      background: var(--card) !important;
+      font-size: 19px;
+      padding: max(28px, env(safe-area-inset-top)) max(18px, calc((100% - 860px)/2)) calc(60px + env(safe-area-inset-bottom)) !important;
+    }
+
+    /* Tombol tetap terlihat di pojok saat layar penuh */
+    section.fs .fsbtn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: 14px;
+      background: var(--card);
+    }
+
+    /* Kunci scroll halaman utama saat layar penuh aktif */
+    body.nofs {
+      overflow: hidden;
+    }
+
+    /* Beri ruang di kanan judul supaya tidak menabrak tombol layar penuh */
+    h2 {
+      padding-right: 120px;
+    }
+
+    /* =====================================================
+       15. RESPONSIF & AKSESIBILITAS
+       ===================================================== */
+
+    /* Layar kecil (HP): hero satu kolom, menu 2 kolom, padding dikurangi */
+    @media (max-width: 760px) {
+      html { scroll-padding-top: 130px; }   /* navigasi lebih tinggi karena menu turun baris */
+      h2 { padding-right: 0; padding-top: 34px; }
+      .hero { grid-template-columns: 1fr; }
+      .arches { grid-template-columns: repeat(2, 1fr); }
+      section { padding: 22px 16px; }
+    }
+
+    /* Matikan scroll halus bagi pengguna yang meminta animasi dikurangi */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVIGASI MENEMPEL: tetap di atas layar saat halaman di-scroll ===== -->
+  <header class="topbar">
+    <div class="wrap">
+      <!-- Bar navigasi: logo λ, tautan ke tiap bagian -->
+      <div class="top">
+        <span class="display" style="font-size:1.4rem;color:var(--rust)">λ</span>
+        <nav class="links" aria-label="Daftar bagian">
+          <a href="#csg">CONTEXT SENSITIVE</a>
+          <a href="#unrestricted">UNRESTRICTED</a>
+          <a href="#tm">MESIN TURING</a>
+          <a href="#kompleks">KOMPLEKSITAS</a>
+          <a href="#referensi">REFERENSI</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== PEMBUNGKUS ATAS: hero ===== -->
+  <div class="wrap">
+
+    <!-- Hero: judul + ringkasan di kiri, ilustrasi SVG di kanan -->
+    <div class="hero">
+      <div>
+        <h1>Grammar atau Tata Bahasa Formal</h1>
+        <p class="lead">Catatan perjalanan dari grammar yang peka konteks sampai pertanyaan besar P vs NP, semoga dapat dipahami!</p>
+      </div>
+      <svg class="art" viewBox="0 0 760 480" role="img" aria-labelledby="chomskyTitle chomskyDesc" xmlns="http://www.w3.org/2000/svg">
+        <title id="chomskyTitle">Hierarki Chomsky</title>
+        <desc id="chomskyDesc">Piramida empat tingkat: Type 0 Unrestricted, Type 1 Context-Sensitive, Type 2 Context-Free, dan Type 3 Regular.</desc>
+        <defs>
+          <clipPath id="pyramidClip">
+            <path d="M380 28 L735 448 L25 448 Z"/>
+          </clipPath>
+          <linearGradient id="pyramidShade" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f6c69f"/>
+            <stop offset="1" stop-color="#d58b68"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Latar ilustrasi -->
+        <rect x="1" y="1" width="758" height="478" rx="22" fill="#fbf3e4"/>
+
+        <!-- Siluet bukit di belakang piramida -->
+        <path d="M24 448 L105 365 L160 448 Z" fill="#b9573d"/>
+        <path d="M600 448 L655 310 L735 448 Z" fill="#b9573d"/>
+        <path d="M88 389 L105 365 L119 394 L105 389 Z" fill="#f4d5bd"/>
+        <path d="M641 346 L655 310 L675 352 L658 347 Z" fill="#f4d5bd"/>
+
+        <!-- Empat lapisan piramida dibuat langsung dengan SVG -->
+        <g clip-path="url(#pyramidClip)">
+          <rect x="0" y="0" width="760" height="145" fill="#f3c7a5"/>
+          <rect x="0" y="145" width="760" height="105" fill="#dfaa7c"/>
+          <rect x="0" y="250" width="760" height="105" fill="#b85d43"/>
+          <rect x="0" y="355" width="760" height="125" fill="#87351f"/>
+          <path d="M380 28 L405 64 L380 58 Z" fill="#f9ddc4" opacity=".9"/>
+          <path d="M170 285 L195 268 L212 293 L184 306 Z" fill="#d98c70" opacity=".65"/>
+          <path d="M600 355 L625 365 L640 407 L616 402 Z" fill="#c77b61" opacity=".55"/>
+          <path d="M380 28 L380 448" stroke="#fff0df" stroke-width="2" opacity=".18"/>
+        </g>
+
+        <!-- Garis luar piramida -->
+        <path d="M380 28 L735 448 L25 448 Z" fill="none" stroke="#d49a78" stroke-width="3"/>
+
+        <!-- Teks setiap tipe -->
+        <g text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700">
+          <text x="380" y="116" font-size="31" fill="#542b20">Type 0</text>
+          <text x="380" y="148" font-size="23" fill="#542b20">(Unrestricted)</text>
+
+          <text x="380" y="207" font-size="32" fill="#542b20">Type 1</text>
+          <text x="380" y="239" font-size="23" fill="#542b20">(Context-Sensitive)</text>
+
+          <text x="380" y="310" font-size="32" fill="#542b20">Type 2</text>
+          <text x="380" y="342" font-size="23" fill="#542b20">(Context-Free)</text>
+
+          <text x="380" y="405" font-size="34" fill="#fff7e9">Type 3</text>
+          <text x="380" y="438" font-size="25" fill="#fff7e9">(Regular)</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===== PANEL BIRU: menu empat bagian (kartu lengkung) ===== -->
+  <div class="panel">
+    <h2 class="center">Empat pemberhentian dalam perjalanan ini</h2>
+    <div class="arches">
+      <a class="arch" href="#csg"><div class="dome">α</div>Context Sensitive</a>
+      <a class="arch" href="#unrestricted"><div class="dome">Σ</div>Unrestricted</a>
+      <a class="arch" href="#tm"><div class="dome">δ</div>Mesin Turing</a>
+      <a class="arch" href="#kompleks"><div class="dome">O(n)</div>Kompleksitas</a>
+    </div>
+  </div>
+
+  <!-- ===== KONTEN UTAMA: empat bagian materi + referensi ===== -->
+  <main>
+
+    <!-- ===== BAGIAN 0: Context Sensitive Grammar (CSG) ===== -->
+    <section id="csg">
+      <h2><small>Bagian 0</small>Context Sensitive Grammar (CSG)</h2>
+
+      <!-- Pengertian CSG -->
+      <h3>Apa itu?</h3>
+      <p>Bayangkan kamu menulis aturan ganti-kata, tapi kata itu hanya boleh diganti kalau tetangganya pas. Itulah CSG (Tipe 1 dalam hierarki Chomsky). Aturannya berbentuk <code>αAβ → αγβ</code>: simbol non-terminal <code>A</code> boleh berubah jadi <code>γ</code> <em>hanya kalau</em> berada di antara <code>α</code> dan <code>β</code>. Satu syarat penting: <code>γ</code> tidak boleh kosong, jadi string tidak pernah mengecil di tengah derivasi (kecuali <code>S → ε</code> khusus untuk simbol awal).</p>
+
+      <!-- Tabel perbandingan Regular, Context Free, dan Context Sensitive -->
+      <h3>Bedanya dengan Regular dan Context Free</h3>
+      <div class="scroll">
+        <table>
+          <tr><th></th><th>Regular (Tipe 3)</th><th>Context Free (Tipe 2)</th><th>Context Sensitive (Tipe 1)</th></tr>
+          <tr><td>Bentuk aturan</td><td><code>A → aB</code> atau <code>A → a</code></td><td><code>A → α</code> (kiri hanya satu non-terminal)</td><td><code>αAβ → αγβ</code></td></tr>
+          <tr><td>Peduli konteks?</td><td>Tidak</td><td>Tidak, <code>A</code> diganti di mana pun ia berada</td><td>Ya, tergantung simbol di kiri-kanannya</td></tr>
+          <tr><td>Contoh bahasa</td><td>a*b*</td><td>aⁿbⁿ</td><td>aⁿbⁿcⁿ</td></tr>
+          <tr><td>Mesin pengenal</td><td>Finite Automata</td><td>Pushdown Automata</td><td>Linear Bounded Automata</td></tr>
+        </table>
+      </div>
+      <!-- Alasan aⁿbⁿcⁿ membutuhkan CSG -->
+      <p>Kenapa aⁿbⁿcⁿ butuh CSG? Karena kita harus “mengingat” jumlah a, lalu mencocokkannya dengan b <em>dan</em> c sekaligus. Stack milik PDA hanya bisa dipakai untuk satu pencocokan.</p>
+
+      <!-- Cara kerja aturan produksi + contoh derivasi (blok kode) -->
+      <h3>Cara kerja aturan produksi</h3>
+      <p>Contoh grammar untuk aⁿbⁿcⁿ (n ≥ 1):</p>
+      <pre>S  → aSBC | aBC
+CB → BC
+aB → ab
+bB → bb
+bC → bc
+cC → cc</pre>
+      <p>Turunan untuk <code>aabbcc</code>:</p>
+      <pre>S ⇒ aSBC ⇒ aaBCBC ⇒ aaBBCC   (CB ditukar jadi BC)
+  ⇒ aabBCC ⇒ aabbCC            (aB → ab, lalu bB → bb)
+  ⇒ aabbcC ⇒ aabbcc            (bC → bc, lalu cC → cc)</pre>
+      <p>Perhatikan <code>aB → ab</code>: B hanya berubah jadi b kalau di kirinya ada a. Itu yang disebut “peka konteks”. Aturan <code>CB → BC</code> bertugas merapikan urutan supaya semua B berkumpul sebelum C.</p>
+
+      <!-- Pengenalan Linear Bounded Automata (LBA) -->
+      <h3>Kenalan dengan Linear Bounded Automata (LBA)</h3>
+      <p>LBA adalah mesin Turing yang dikekang: kepala baca-tulisnya <strong>tidak boleh keluar dari bagian pita yang berisi input</strong> (ujung-ujungnya diberi penanda). Jadi memorinya sebanding dengan panjang input, tidak bisa tumbuh bebas. Pas dengan sifat CSG yang stringnya tidak pernah menyusut. Hasilnya: LBA mengenali persis bahasa context sensitive, dan masalah “apakah string ini milik bahasanya?” <em>selalu bisa diputuskan</em> (decidable), karena jumlah konfigurasi mesin terbatas.</p>
+    </section>
+
+    <!-- ===== BAGIAN 1: Unrestricted Grammar ===== -->
+    <section id="unrestricted">
+      <h2><small>Bagian 1</small>Unrestricted Grammar</h2>
+
+      <!-- Pengertian Unrestricted Grammar (Tipe 0) -->
+      <h3>Apa itu?</h3>
+      <p>Ini grammar tanpa pagar. Aturannya <code>α → β</code> dengan <code>α</code> dan <code>β</code> string apa saja dari terminal dan non-terminal, asal <code>α</code> tidak kosong. Ia boleh menyusutkan string, menghapus simbol, apa pun. Inilah Tipe 0, dan bahasa yang dihasilkannya disebut recursively enumerable.</p>
+
+      <!-- Tabel perbandingan keempat tipe grammar Chomsky -->
+      <h3>Bedanya dengan tiga grammar lain</h3>
+      <div class="scroll">
+        <table>
+          <tr><th>Tipe</th><th>Nama</th><th>Batasan aturan</th><th>Mesin</th></tr>
+          <tr><td>3</td><td>Regular</td><td>Satu non-terminal di kiri; kanan satu terminal (+ maksimal satu non-terminal di ujung)</td><td>Finite Automata</td></tr>
+          <tr><td>2</td><td>Context Free</td><td>Satu non-terminal di kiri</td><td>Pushdown Automata</td></tr>
+          <tr><td>1</td><td>Context Sensitive</td><td>|kanan| ≥ |kiri|, string tidak menyusut</td><td>Linear Bounded Automata</td></tr>
+          <tr><td>0</td><td>Unrestricted</td><td>Tidak ada, selain kiri tidak kosong</td><td>Turing Machine</td></tr>
+        </table>
+      </div>
+      <!-- Ringkasan hubungan antar-tipe (analogi boneka matryoshka) -->
+      <p>Hubungannya seperti boneka matryoshka: Regular ⊂ CFG ⊂ CSG ⊂ Unrestricted. Semakin ke dalam semakin dibatasi, semakin ke luar semakin kuat tapi semakin sulit dianalisis.</p>
+
+      <!-- Cara kerja aturan produksi + contoh kecil -->
+      <h3>Cara kerja aturan produksi</h3>
+      <p>Sama seperti grammar lain: mulai dari <code>S</code>, cari bagian string yang cocok dengan sisi kiri sebuah aturan, ganti dengan sisi kanannya, ulangi sampai tinggal terminal. Bedanya, di sini sisi kirinya boleh panjang dan sisi kanannya boleh lebih pendek. Contoh kecil:</p>
+      <pre>S  → aSb | T
+Tb → c
+aT → ε
+
+S ⇒ aSb ⇒ aTb ⇒ ac     (Tb diganti c, string jadi pendek)</pre>
+
+      <!-- Mesin pengenal: Turing Machine -->
+      <h3>Adakah mesin pengenalnya?</h3>
+      <p>Ada: <strong>Turing Machine</strong>. Ia menerima string <code>w</code> dengan cara mencoba menurunkan <code>w</code> dari <code>S</code>: menulis <code>S</code> di pita, memilih aturan yang cocok (secara nondeterministik, atau mencoba semua kemungkinan secara sistematis), menerapkannya, lalu membandingkan hasilnya dengan <code>w</code>. Kalau cocok, terima. Kalau <code>w</code> memang tidak bisa diturunkan, mesin bisa saja mencoba selamanya. Itulah sebabnya bahasa Tipe 0 hanya <em>recognizable</em>, belum tentu <em>decidable</em>.</p>
+
+      <!-- Video penjelasan Unrestricted Grammar -->
+      <h3>Video penjelasan</h3>
+      <div class="video-box">
+        <!-- Pemutar video langsung di halaman (tanpa link YouTube).
+             Taruh file video di FOLDER YANG SAMA dengan index.html,
+             lalu pastikan namanya sama dengan di src ("unrestricted.mp4").
+             Format yang paling aman: .mp4 (H.264). -->
+        <video controls preload="metadata" playsinline>
+          <source src="unrestricted.mp4" type="video/mp4">
+          Browser kamu tidak mendukung pemutar video.
+        </video>
+      </div>
+      <p class="video-ket">Tonton videonya untuk melihat contoh derivasi Unrestricted Grammar langkah demi langkah.</p>
+    </section>
+
+    <!-- ===== BAGIAN 2: Mesin Turing ===== -->
+    <section id="tm">
+      <h2><small>Bagian 2</small>Mesin Turing</h2>
+
+      <!-- Pengertian & pentingnya di dunia IT -->
+      <h3>Apa itu, dan kenapa penting di dunia IT?</h3>
+      <p>Mesin Turing (Alan Turing, 1936) adalah model matematika paling sederhana yang masih bisa menghitung apa pun yang bisa dihitung komputer. Isinya cuma pita tak terhingga, kepala baca-tulis, dan sekumpulan state. Meski sesederhana itu, ia punya dampak besar:</p>
+      <ul>
+        <li>Jadi definisi resmi dari kata “dapat dihitung” (tesis Church–Turing).</li>
+        <li>Menjadi dasar gagasan komputer yang bisa diprogram (<em>universal Turing machine</em> pendahulu konsep stored-program).</li>
+        <li>Membuktikan ada masalah yang tidak mungkin diselesaikan algoritma mana pun, contohnya Halting Problem.</li>
+        <li>Menjadi patokan untuk teori kompleksitas: waktu dan memori diukur dalam langkah dan sel pita.</li>
+      </ul>
+
+      <!-- Cara kerja mesin Turing + contoh aturan transisi (blok kode) -->
+      <h3>Cara kerjanya</h3>
+      <p>Mesin memulai di state awal dengan input tertulis di pita. Di tiap langkah ia melihat <em>state</em> saat ini dan <em>simbol di bawah kepala</em>, lalu aturan transisi menentukan tiga hal: simbol apa yang ditulis, kepala bergeser ke kiri atau kanan, dan state berikutnya. Berhenti ketika masuk state <em>accept</em> atau <em>reject</em>.</p>
+      <pre>δ(q0, 0) = (q0, 0, R)    baca 0 → tulis 0, geser kanan
+δ(q0, 1) = (q0, 1, R)
+δ(q0, _) = (q1, _, L)    ketemu kosong → mundur
+δ(q1, 1) = (q1, 0, L)    ganti 1 jadi 0 sambil mundur
+δ(q1, 0) = (qA, 1, —)    ketemu 0 → ganti 1, selesai (accept)</pre>
+      <p>Mesin mini di atas menambah satu pada bilangan biner. Hal sepele, tapi semua program yang pernah kamu tulis pada dasarnya hanya versi raksasa dari ini.</p>
+
+      <!-- Tabel perbandingan decidable vs recognizable -->
+      <h3>Decidable vs recognizable</h3>
+      <div class="scroll">
+        <table>
+          <tr><th></th><th>Decidable (recursive)</th><th>Recognizable (recursively enumerable)</th></tr>
+          <tr><td>Kalau string ∈ bahasa</td><td>Mesin berhenti dan menerima</td><td>Mesin berhenti dan menerima</td></tr>
+          <tr><td>Kalau string ∉ bahasa</td><td>Mesin berhenti dan menolak</td><td>Mesin menolak <em>atau berputar selamanya</em></td></tr>
+          <tr><td>Analogi</td><td>Pertanyaan yang pasti dijawab “ya/tidak”</td><td>Pertanyaan yang kalau jawabannya “ya” akan terjawab, kalau “tidak” kamu menunggu tanpa kepastian</td></tr>
+        </table>
+      </div>
+      <!-- Kotak catatan: hubungan decidable dan recognizable -->
+      <div class="note">Semua decidable pasti recognizable, tapi tidak sebaliknya. Contoh klasik yang hanya recognizable: Halting Problem. Kita bisa menjalankan programnya dan menunggu, tapi kalau programnya loop, kita tidak pernah tahu kapan harus menyerah.</div>
+
+      <!-- Penjelasan singkat tentang Turing Test -->
+      <h3>Lalu, apa itu Turing Test?</h3>
+      <p>Ini <strong>bukan</strong> bagian dari mesin Turing, hanya kebetulan namanya sama. Turing Test (1950, “Imitation Game”) menguji kecerdasan mesin: seorang penguji mengobrol lewat teks dengan dua pihak tersembunyi, satu manusia dan satu mesin. Kalau penguji tidak bisa membedakan mana yang mesin, mesin itu dianggap lulus. Intinya: jangan debat apa itu “berpikir”, lihat saja perilakunya.</p>
+    </section>
+
+    <!-- ===== BAGIAN 3: Kompleksitas Komputasi ===== -->
+    <section id="kompleks">
+      <h2><small>Bagian 3</small>Kompleksitas Komputasi</h2>
+
+      <!-- Pengertian teori kompleksitas -->
+      <h3>Apa itu?</h3>
+      <p>Kalau teori komputabilitas bertanya “masalah ini <em>bisa</em> diselesaikan?”, teori kompleksitas bertanya “<em>semahal apa</em> menyelesaikannya?”. Mahal di sini berarti butuh berapa banyak waktu dan memori ketika ukuran input membesar.</p>
+
+      <!-- Cara mengukur kompleksitas (waktu & ruang) -->
+      <h3>Cara mengukurnya</h3>
+      <ul>
+        <li><strong>Kompleksitas waktu</strong>: jumlah langkah mesin Turing sebagai fungsi dari ukuran input <code>n</code>.</li>
+        <li><strong>Kompleksitas ruang</strong>: jumlah sel pita yang dipakai.</li>
+        <li>Dinyatakan dengan notasi Big-O dalam kasus terburuk: <code>O(n)</code>, <code>O(n log n)</code>, <code>O(n²)</code>, <code>O(2ⁿ)</code>, dan seterusnya. Yang dilihat adalah <em>laju pertumbuhannya</em>, bukan angka persisnya.</li>
+      </ul>
+
+      <!-- Kaitan kompleksitas dengan hierarki Chomsky (tabel) -->
+      <h3>Kaitannya dengan Bahasa Formal &amp; Automata</h3>
+      <p>Tingkat hierarki Chomsky ternyata ikut menentukan “harga” untuk mengenali sebuah string:</p>
+      <div class="scroll">
+        <table>
+          <tr><th>Bahasa</th><th>Biaya cek keanggotaan string</th></tr>
+          <tr><td>Regular</td><td>Linear, <code>O(n)</code>, cukup sekali lewat, memori konstan</td></tr>
+          <tr><td>Context Free</td><td>Sekitar <code>O(n³)</code> dengan algoritma CYK (versi deterministik tertentu bisa linear)</td></tr>
+          <tr><td>Context Sensitive</td><td>Decidable, tapi sangat mahal (PSPACE-complete)</td></tr>
+          <tr><td>Unrestricted</td><td>Tidak decidable, tak ada algoritma yang menjamin berhenti</td></tr>
+        </table>
+      </div>
+      <p>Jadi: makin bebas grammarnya, makin kuat mesinnya, makin mahal (bahkan mustahil) untuk dianalisis. Mesin Turing juga jadi “penggaris” standar untuk mendefinisikan kelas-kelas kompleksitas di bawah ini.</p>
+
+      <!-- Kelas masalah: P, NP, NP-Hard, NP-Complete (blok lipat) -->
+      <h3>Kelas masalah: P, NP, NP-Hard, NP-Complete</h3>
+      <details open>
+        <summary>P (Polynomial)</summary>
+        <p>Masalah yang bisa <em>diselesaikan</em> mesin Turing deterministik dalam waktu polinomial. Dianggap “praktis”. Contoh: mengurutkan data, mencari jalur terpendek, mengecek bilangan prima.</p>
+      </details>
+      <details open>
+        <summary>NP (Nondeterministic Polynomial)</summary>
+        <p>Masalah yang jawabannya bisa <em>diperiksa</em> dalam waktu polinomial kalau seseorang memberimu “bukti”. Contoh: Sudoku. Mencari solusinya susah, tapi memeriksa isian yang sudah jadi gampang. Semua P otomatis masuk NP.</p>
+      </details>
+      <details open>
+        <summary>NP-Hard</summary>
+        <p>Masalah yang <em>paling tidak sesulit</em> semua masalah di NP: kalau kamu bisa menyelesaikannya cepat, semua masalah NP ikut cepat. Ia tidak harus berada di NP sendiri, bahkan bisa tidak decidable. Contoh: Halting Problem, optimasi Traveling Salesman.</p>
+      </details>
+      <details open>
+        <summary>NP-Complete</summary>
+        <p>Irisan keduanya: masalah yang ada di NP <strong>dan</strong> NP-Hard. Mereka “perwakilan tersulit” dari NP. Contoh: SAT, Knapsack versi keputusan, Hamiltonian Cycle, Graph Coloring.</p>
+      </details>
+      <!-- Kotak catatan: pertanyaan P = NP -->
+      <div class="note">Pertanyaan sejuta dolar: apakah P = NP? Artinya, kalau jawaban bisa dicek cepat, apakah pasti bisa dicari cepat juga? Sampai sekarang belum ada yang membuktikan, dan sebagian besar ahli menduga jawabannya tidak.</div>
+    </section>
+
+    <!-- ===== BAGIAN 4: Referensi ===== -->
+    <section id="referensi">
+      <h2><small>Bagian 4</small>Referensi</h2>
+      <p>Sumber-sumber yang menjadi rujukan catatan ini, diurutkan menurut abjad:</p>
+
+      <!-- Daftar pustaka gaya APA: judul buku & nama jurnal dicetak miring -->
+      <ul class="refs">
+        <li>Arora, S., &amp; Barak, B. (2009). <em>Computational complexity: A modern approach</em>. Cambridge University Press.</li>
+        <li>Chomsky, N. (1956). Three models for the description of language. <em>IRE Transactions on Information Theory, 2</em>(3), 113–124.</li>
+        <li>Chomsky, N. (1959). On certain formal properties of grammars. <em>Information and Control, 2</em>(2), 137–167.</li>
+        <li>Cook, S. A. (1971). The complexity of theorem-proving procedures. <em>Proceedings of the 3rd Annual ACM Symposium on Theory of Computing</em>, 151–158.</li>
+        <li>Garey, M. R., &amp; Johnson, D. S. (1979). <em>Computers and intractability: A guide to the theory of NP-completeness</em>. W. H. Freeman.</li>
+        <li>Hopcroft, J. E., Motwani, R., &amp; Ullman, J. D. (2006). <em>Introduction to automata theory, languages, and computation</em> (3rd ed.). Pearson.</li>
+        <li>Kuroda, S.-Y. (1964). Classes of languages and linear-bounded automata. <em>Information and Control, 7</em>(2), 207–223.</li>
+        <li>Linz, P. (2017). <em>An introduction to formal languages and automata</em> (6th ed.). Jones &amp; Bartlett Learning.</li>
+        <li>Sipser, M. (2013). <em>Introduction to the theory of computation</em> (3rd ed.). Cengage Learning.</li>
+        <li>Turing, A. M. (1936). On computable numbers, with an application to the Entscheidungsproblem. <em>Proceedings of the London Mathematical Society, s2-42</em>(1), 230–265.</li>
+        <li>Turing, A. M. (1950). Computing machinery and intelligence. <em>Mind, 59</em>(236), 433–460.</li>
+      </ul>
+    </section>
+
+
+  </main>
+
+  <!-- ===== FOOTER: ajakan & tautan media sosial ===== -->
+  <footer>
+    <div class="wrap">
+      <p class="jejak">Ayo ngobrol atau intip karya lainnya di sini:</p>
+      <!-- Tombol media sosial (ikon SVG + teks) -->
+      <div class="sosmed">
+        <a id="s-ig" href="https://www.instagram.com/dinda_noraini/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>Instagram</a>
+        <a id="s-gh" href="https://github.com/din06-stack" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.1-1.46-1.1-1.46-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.9.83.09-.64.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a>
+        <a id="s-li" href="https://www.linkedin.com/in/dinda-noraini/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3 9h3v12H3V9zm6 0h2.9v1.7c.5-.9 1.7-2 3.6-2 3.4 0 4 2.2 4 5.1V21h-3v-6.1c0-1.5 0-3.3-2-3.3s-2.4 1.6-2.4 3.2V21H9V9z"/></svg>LinkedIn</a>
+      </div>
+      Dibuat sebagai catatan belajar. Selamat memahami, dan jangan takut sama istilah-istilahnya, semuanya masuk akal kalau diurai pelan-pelan.
+    </div>
+  </footer>
+
+  <!-- ===== JAVASCRIPT: mode layar penuh ===== -->
+  <script>
+    /* ---- Tombol "Layar penuh" untuk setiap section di dalam <main> ---- */
+    var secs=document.querySelectorAll("main>section");
+
+    /* Tutup semua mode layar penuh & kembalikan label tombol */
+    function tutup(){
+      secs.forEach(function(x){
+        x.classList.remove("fs");
+        x.querySelector(".fsbtn").textContent="Layar penuh"
+      });
+      document.body.classList.remove("nofs")
+    }
+
+    /* Buat tombol untuk tiap section dan pasang aksi klik (buka/tutup) */
+    secs.forEach(function(sec){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="fsbtn";
+      b.textContent="Layar penuh";
+      b.addEventListener("click",function(){
+        var on=sec.classList.contains("fs");   /* apakah sedang layar penuh? */
+        tutup();
+        if(!on){                                /* jika belum, aktifkan layar penuh */
+          sec.classList.add("fs");
+          b.textContent="Tutup";
+          document.body.classList.add("nofs");
+          sec.scrollTop=0
+        }
+      });
+      sec.insertBefore(b,sec.firstChild)       /* sisipkan tombol di awal section */
+    });
+
+    /* Tekan Escape untuk keluar dari layar penuh */
+    document.addEventListener("keydown",function(e){
+      if(e.key==="Escape")tutup()
+    });
+  </script>
+</body>
+</html>

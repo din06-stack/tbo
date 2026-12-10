@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>Context-Free Language | Teori Bahasa Formal &amp; Automata</title>
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Ruslan+Display&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+
+  <style>
+    /* =====================================================
+       1. VARIABEL WARNA & TEMA
+       ===================================================== */
+
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      --bg: #fbf3e4;
+      --rust: #a63f2a;
+      --ink: #3b2b25;
+      --soft: #6b5a50;
+      --panel: #a9c6cc;
+      --card: #efdbbb;
+      --line: #cfb48e;
+      --code: #fbf3e4;
+      --hl: #e9b872;
+      --acc: #a63f2a;
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #241a17;
+        --rust: #e08a6f;
+        --ink: #f3e7d6;
+        --soft: #c3b19f;
+        --panel: #2f4b52;
+        --card: #33241f;
+        --line: #58423a;
+        --code: #3d2c26;
+        --hl: #8a5a2a;
+        --acc: #e08a6f;
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #241a17;
+      --rust: #e08a6f;
+      --ink: #f3e7d6;
+      --soft: #c3b19f;
+      --panel: #2f4b52;
+      --card: #33241f;
+      --line: #58423a;
+      --code: #3d2c26;
+      --hl: #8a5a2a;
+      --acc: #e08a6f;
+      color-scheme: dark;
+    }
+
+    /* =====================================================
+       2. DASAR / RESET
+       ===================================================== */
+
+    html {
+      scroll-padding-top: 90px;
+      scroll-behavior: smooth;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 17px/1.7 "Source Serif 4", Georgia, serif;
+      padding-top: 76px;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* =====================================================
+       3. NAVIGASI ATAS
+       ===================================================== */
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 9999;
+      background: var(--bg);
+      border-bottom: 1.5px solid var(--line);
+      box-shadow: 0 3px 12px rgba(59, 43, 37, .10);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: nowrap;
+      min-height: 76px;
+      padding: 10px 0;
+      font: 500 .78rem "Jost", system-ui, sans-serif;
+      letter-spacing: .06em;
+    }
+
+    .top a {
+      color: var(--ink);
+      text-decoration: none;
+      flex: 0 0 auto;
+    }
+
+    .top .links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: nowrap;
+      min-width: 0;
+      max-width: calc(100vw - 75px);
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
+      padding: 5px 2px;
+    }
+
+    .top .links::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .top .links::-webkit-scrollbar-thumb {
+      background: var(--line);
+      border-radius: 10px;
+    }
+
+    .top a:hover,
+    .top a:focus-visible {
+      color: var(--rust);
+      outline-offset: 3px;
+    }
+
+    /* =====================================================
+       4. HERO
+       ===================================================== */
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 10px;
+      align-items: center;
+      padding: 34px 0 64px;
+      min-height: 380px;
+    }
+
+    .display,
+    h2,
+    h3 {
+      font-family: "Ruslan Display", "Playfair Display", Georgia, serif;
+      font-weight: 400;
+    }
+
+    h1 {
+      font: 400 clamp(2.3rem, 6.5vw, 4.4rem)/1.05 "Ruslan Display", Georgia, serif;
+      color: var(--rust);
+      margin: 0 0 16px;
+    }
+
+    .lead {
+      color: var(--soft);
+      max-width: 46ch;
+      margin: 0;
+    }
+
+    .art {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* =====================================================
+       5. PANEL BIRU & KARTU LENGKUNG
+       ===================================================== */
+
+    .panel {
+      background: var(--panel);
+      border-radius: 28px 28px 0 0;
+      padding: 44px 18px 34px;
+      margin-top: 0;
+    }
+
+    .panel>h2.center {
+      text-align: center;
+      color: #1f2f33;
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      margin: 0 0 26px;
+      letter-spacing: .04em;
+      padding-right: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .panel>h2.center {
+        color: #f3e7d6;
+      }
+    }
+
+    .arches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .arch {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 8px 8px 14px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--ink);
+      font: 600 .9rem "Jost", system-ui, sans-serif;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .arch .dome {
+      height: 118px;
+      border-radius: 70px 70px 8px 8px;
+      display: grid;
+      place-items: center;
+      color: #fffaf0;
+      font: 400 2.4rem "Ruslan Display", Georgia, serif;
+      margin-bottom: 10px;
+    }
+
+    /* Warna kartu 01 sampai 08 */
+
+    .arch:nth-child(1) .dome {
+      background: linear-gradient(160deg, #c4573b, #7d2c1c);
+    }
+
+    .arch:nth-child(2) .dome {
+      background: linear-gradient(160deg, #d89a4a, #a8622a);
+    }
+
+    .arch:nth-child(3) .dome {
+      background: linear-gradient(160deg, #5c8a93, #2f545c);
+    }
+
+    .arch:nth-child(4) .dome {
+      background: linear-gradient(160deg, #8a6a8f, #503a56);
+    }
+
+    .arch:nth-child(5) .dome {
+      background: linear-gradient(160deg, #4f927c, #245d4d);
+    }
+
+    .arch:nth-child(6) .dome {
+      background: linear-gradient(160deg, #d17c65, #963f38);
+    }
+
+    .arch:nth-child(7) .dome {
+      background: linear-gradient(160deg, #6079aa, #34476f);
+    }
+
+    .arch:nth-child(8) .dome {
+      background: linear-gradient(160deg, #b18a50, #76552e);
+    }
+
+    .arch:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 12px rgba(59, 43, 37, .16);
+    }
+
+    .arch:focus-visible {
+      outline: 2px solid var(--rust);
+      outline-offset: 3px;
+    }
+
+    /* =====================================================
+       6. KARTU KONTEN & TEKS
+       ===================================================== */
+
+    section {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px 26px;
+      margin: 22px auto;
+      max-width: 800px;
+      box-shadow: 0 2px 0 var(--line);
+    }
+
+    h2 {
+      font-size: 1.9rem;
+      line-height: 1.15;
+      margin: 0 0 4px;
+      color: var(--rust);
+    }
+
+    h2 small {
+      display: block;
+      font: italic 400 .95rem "Source Serif 4", serif;
+      color: var(--soft);
+      margin-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      margin: 26px 0 6px;
+      color: var(--rust);
+    }
+
+    p {
+      margin: .6em 0;
+    }
+
+    /* =====================================================
+       7. KODE & TABEL
+       ===================================================== */
+
+    code,
+    pre {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: .86rem;
+    }
+
+    code {
+      background: var(--code);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--code);
+      padding: 14px 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+
+    .scroll {
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 540px;
+      font-size: .9rem;
+      line-height: 1.45;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--code);
+    }
+
+    /* =====================================================
+       8. CATATAN, DETAILS, DAN DAFTAR
+       ===================================================== */
+
+    .note {
+      border-left: 4px solid var(--rust);
+      background: var(--code);
+      padding: 10px 14px;
+      border-radius: 0 12px 12px 0;
+      margin: 14px 0;
+    }
+
+    details {
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 12px 0;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--rust);
+    }
+
+    ul, ol {
+      padding-left: 1.2em;
+    }
+
+    li {
+      margin: .25em 0;
+    }
+
+    /* =====================================================
+       9. KOTAK VIDEO
+       ===================================================== */
+
+    .video-box {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--code);
+      border: 1.5px solid var(--line);
+      margin: 12px 0 6px;
+    }
+
+    .video-box iframe,
+    .video-box video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-ket {
+      font-size: .9rem;
+      color: var(--soft);
+      margin-top: 4px;
+    }
+
+    /* =====================================================
+       10. DAFTAR REFERENSI
+       ===================================================== */
+
+    .refs {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0;
+    }
+
+    .refs li {
+      padding-left: 2em;
+      text-indent: -2em;
+      margin: .8em 0;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    /* =====================================================
+       11. FOOTER & MEDIA SOSIAL
+       ===================================================== */
+
+    .sosmed {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 0 0 18px;
+    }
+
+    .sosmed a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 600 .95rem "Jost", system-ui, sans-serif;
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--card);
+      border: 1.5px solid var(--rust);
+      padding: 9px 18px;
+      border-radius: 99px;
+    }
+
+    .sosmed a:hover,
+    .sosmed a:focus-visible {
+      background: var(--rust);
+      color: var(--card);
+      outline: 2px solid var(--rust);
+      outline-offset: 3px;
+    }
+
+    .sosmed svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .jejak {
+      font: italic 400 1rem "Source Serif 4", serif;
+      margin: 0 0 14px;
+    }
+
+    footer {
+      background: var(--panel);
+      padding: 10px 0 50px;
+      color: var(--ink);
+      font-size: .9rem;
+      text-align: center;
+    }
+
+    /* =====================================================
+       12. LAYOUT TAMBAHAN
+       ===================================================== */
+
+    section {
+      position: relative;
+      scroll-margin-top: 90px;
+    }
+
+    main {
+      background: var(--panel);
+      padding: 0 16px 16px;
+    }
+
+    main>section {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto 28px;
+      border-radius: 24px;
+      box-shadow: 0 4px 0 var(--line);
+      background: var(--card);
+      padding: 48px clamp(20px, 5vw, 56px);
+    }
+
+    /* =====================================================
+       13. TOMBOL LAYAR PENUH
+       ===================================================== */
+
+    .fsbtn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      font: 600 .8rem "Jost", system-ui, sans-serif;
+      color: var(--rust);
+      background: transparent;
+      border: 1.5px solid var(--rust);
+      border-radius: 99px;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+
+    .fsbtn:hover,
+    .fsbtn:focus-visible {
+      background: var(--rust);
+      color: var(--card);
+      outline: 2px solid var(--rust);
+      outline-offset: 3px;
+    }
+
+    section.fs {
+      position: fixed;
+      inset: 76px 0 0;
+      z-index: 100;
+      max-width: none !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      overflow-y: auto;
+      background: var(--card) !important;
+      font-size: 19px;
+      padding: 28px max(18px, calc((100% - 860px)/2)) calc(60px + env(safe-area-inset-bottom)) !important;
+    }
+
+    section.fs .fsbtn {
+      position: fixed;
+      top: 90px;
+      right: 14px;
+      background: var(--card);
+    }
+
+    body.nofs {
+      overflow: hidden;
+    }
+
+    h2 {
+      padding-right: 120px;
+    }
+
+    /* =====================================================
+       14. RESPONSIF & AKSESIBILITAS
+       ===================================================== */
+
+    @media (max-width: 760px) {
+      body {
+        padding-top: 68px;
+      }
+
+      html {
+        scroll-padding-top: 82px;
+      }
+
+      h2 {
+        padding-right: 0;
+        padding-top: 34px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .arches {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      section {
+        padding: 22px 16px;
+      }
+
+      .top {
+        min-height: 68px;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .top .links {
+        gap: 14px;
+        max-width: calc(100vw - 65px);
+      }
+
+      section.fs {
+        inset: 68px 0 0;
+      }
+
+      section.fs .fsbtn {
+        top: 80px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .arch {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== NAVIGASI ATAS ===== -->
+  <header class="topbar">
+    <div class="wrap">
+      <div class="top">
+        <span class="display" style="font-size:1.4rem;color:var(--rust)">λ</span>
+
+        <nav class="links" aria-label="Daftar bagian">
+          <a href="#what">WHAT</a>
+          <a href="#why">WHY</a>
+          <a href="#how">HOW</a>
+          <a href="#pda">PUSH DOWN AUTOMATA</a>
+          <a href="#contoh">EXAMPLES</a>
+          <a href="#pemanfaatan">PEMANFAATAN</a>
+          <a href="#perbandingan">PERBANDINGAN</a>
+          <a href="#referensi">REFERENSI</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Context-Free Language</h1>
+
+        <p class="lead">
+          Selamat datang di dunia Context-Free Language.
+          Mari memahami bagaimana sebuah bahasa dibentuk melalui
+          grammar, bagaimana mesin mengenalinya, dan bagaimana
+          konsep ini digunakan dalam ilmu komputer.
+        </p>
+      </div>
+
+      <!-- Ilustrasi CFG, Parse Tree, dan Pushdown Automata -->
+      <svg class="art" viewBox="0 0 360 260" role="img" aria-label="Ilustrasi sederhana Context-Free Grammar">
+        <!-- Kartu utama -->
+        <rect x="24" y="18" width="312" height="224" rx="22" fill="#a9c6cc" opacity=".45"/>
+        <rect x="72" y="38" width="216" height="126" rx="14" fill="#fbf3e4" stroke="#cfb48e" stroke-width="2"/>
+
+        <!-- Label -->
+        <rect x="126" y="25" width="108" height="34" rx="10" fill="#a63f2a"/>
+        <text x="180" y="48" text-anchor="middle" font-family="Jost, sans-serif" font-size="16" font-weight="600" fill="#fffaf0">CFG</text>
+
+        <!-- Aturan grammar -->
+        <text x="180" y="99" text-anchor="middle" font-family="monospace" font-size="21" fill="#3b2b25">S → aSb</text>
+        <text x="180" y="133" text-anchor="middle" font-family="monospace" font-size="21" fill="#3b2b25">S → ε</text>
+
+        <!-- Panah sederhana -->
+        <path d="M180 169 V194 M171 185 L180 195 L189 185" fill="none" stroke="#a63f2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Hasil derivasi -->
+        <rect x="116" y="201" width="128" height="30" rx="10" fill="#a63f2a"/>
+        <text x="180" y="222" text-anchor="middle" font-family="monospace" font-size="17" font-weight="600" fill="#fffaf0">aabb</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===== PANEL MENU: DELAPAN BAGIAN ===== -->
+  <div class="panel">
+    <h2 class="center">Delapan pemberhentian dalam perjalanan ini</h2>
+
+    <div class="arches">
+
+      <a class="arch" href="#what">
+        <div class="dome">01</div>
+        What is CFL?
+      </a>
+
+      <a class="arch" href="#why">
+        <div class="dome">02</div>
+        Why CFL?
+      </a>
+
+      <a class="arch" href="#how">
+        <div class="dome">03</div>
+        How CFL Works
+      </a>
+
+      <a class="arch" href="#pda">
+        <div class="dome">04</div>
+        Pushdown Automata
+      </a>
+
+      <a class="arch" href="#contoh">
+        <div class="dome">05</div>
+        Examples
+      </a>
+
+      <a class="arch" href="#pemanfaatan">
+        <div class="dome">06</div>
+        Pemanfaatan
+      </a>
+
+      <a class="arch" href="#perbandingan">
+        <div class="dome">07</div>
+        Perbandingan
+      </a>
+
+      <a class="arch" href="#referensi">
+        <div class="dome">08</div>
+        Referensi
+      </a>
+
+    </div>
+  </div>
+
+  <!-- ===== KONTEN UTAMA ===== -->
+  <main>
+
+    <!-- ===== BAGIAN 1: WHAT ===== -->
+    <section id="what">
+      <h2><small>Bagian 01</small>What is Context-Free Language?</h2>
+
+      <h3>Apa itu Context-Free Language?</h3>
+
+      <p>
+        Context-Free Language (CFL) adalah jenis bahasa formal yang
+        dapat dihasilkan menggunakan aturan Context-Free Grammar (CFG).
+        Bahasa ini termasuk ke dalam hierarki Chomsky pada tingkat
+        Type 2 atau Grammar Bebas Konteks.
+      </p>
+
+      <p>
+        Disebut bebas konteks karena sebuah simbol nonterminal dapat
+        diganti berdasarkan aturan produksinya tanpa harus memperhatikan
+        simbol yang berada di sebelah kiri atau kanannya.
+      </p>
+
+      <div class="note">
+        <strong>Inti konsep:</strong>
+        Context-Free Language adalah kumpulan string yang dapat
+        dihasilkan oleh suatu Context-Free Grammar.
+      </div>
+
+      <h3>Apa itu Context-Free Grammar (CFG)?</h3>
+
+      <p>
+        Context-Free Grammar adalah seperangkat aturan produksi yang
+        digunakan untuk membentuk string dalam suatu bahasa.
+        CFG memiliki empat komponen utama.
+      </p>
+
+      <pre>G = (V, Σ, P, S)</pre>
+
+      <p>Keterangan:</p>
+
+      <ul>
+        <li><strong>V:</strong> Himpunan simbol nonterminal.</li>
+        <li><strong>Σ:</strong> Himpunan simbol terminal.</li>
+        <li><strong>P:</strong> Himpunan aturan produksi.</li>
+        <li><strong>S:</strong> Simbol awal atau start symbol.</li>
+      </ul>
+
+      <h3>Terminal dan Nonterminal</h3>
+
+      <p>
+        Dalam CFG terdapat dua jenis simbol yang memiliki fungsi berbeda.
+      </p>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Jenis Simbol</th>
+            <th>Pengertian</th>
+            <th>Contoh</th>
+          </tr>
+
+          <tr>
+            <td>Terminal</td>
+            <td>Simbol akhir yang tidak dapat diganti lagi oleh aturan produksi.</td>
+            <td>a, b, +, (, )</td>
+          </tr>
+
+          <tr>
+            <td>Nonterminal</td>
+            <td>Simbol yang dapat dikembangkan menggunakan aturan produksi.</td>
+            <td>S, A, B, E</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Bentuk Aturan Produksi CFG</h3>
+
+      <pre>A → α</pre>
+
+      <p>
+        A merupakan satu simbol nonterminal, sedangkan α dapat berupa
+        rangkaian terminal dan nonterminal, termasuk string kosong ε.
+      </p>
+
+      <p>Contoh aturan produksi:</p>
+
+      <pre>S → aSb
+S → ε</pre>
+
+      <p>
+        Aturan tersebut berarti simbol S dapat diganti menjadi aSb
+        atau menjadi string kosong.
+      </p>
+
+      <h3>Posisi CFL dalam Hierarki Chomsky</h3>
+
+      <p>
+        Context-Free Language berada pada Type 2 dalam Hierarki Chomsky.
+        Hierarki ini mengelompokkan bahasa formal berdasarkan batasan
+        aturan produksinya.
+      </p>
+
+      <pre>Type 0 : Unrestricted Grammar
+Type 1 : Context-Sensitive Grammar
+Type 2 : Context-Free Grammar
+Type 3 : Regular Grammar</pre>
+
+      <div class="note">
+        Context-Free Language lebih kuat daripada Regular Language,
+        tetapi masih berada di bawah Context-Sensitive Language
+        dalam hierarki Chomsky.
+      </div>
+    </section>
+
+    <!-- ===== BAGIAN 2: WHY ===== -->
+    <section id="why">
+      <h2><small>Bagian 02</small>Why Do We Need CFL?</h2>
+
+      <h3>Mengapa Context-Free Language diperlukan?</h3>
+
+      <p>
+        Context-Free Language diperlukan karena banyak struktur dalam
+        bahasa pemrograman dan ekspresi matematika memiliki pola
+        bertingkat atau bersarang.
+      </p>
+
+      <p>
+        Struktur tersebut tidak selalu dapat dikenali menggunakan
+        Finite Automata biasa. Oleh karena itu, dibutuhkan model
+        komputasi yang memiliki memori tambahan berupa stack.
+      </p>
+
+      <h3>1. Mengenali Struktur Bersarang</h3>
+
+      <p>
+        CFL dapat digunakan untuk mengenali struktur yang memiliki
+        pasangan pembuka dan penutup, misalnya tanda kurung.
+      </p>
+
+      <pre>((a + b) * c)</pre>
+
+      <p>
+        Sistem perlu memastikan setiap tanda kurung pembuka memiliki
+        pasangan penutup yang sesuai.
+      </p>
+
+      <h3>2. Mendukung Bahasa Pemrograman</h3>
+
+      <p>
+        Bahasa pemrograman memiliki aturan penulisan yang harus
+        dipatuhi. CFG dapat menjelaskan susunan deklarasi variabel,
+        ekspresi matematika, percabangan, dan perulangan.
+      </p>
+
+      <h3>3. Membantu Proses Parsing</h3>
+
+      <p>
+        Parsing merupakan proses menganalisis struktur suatu input
+        berdasarkan aturan grammar. Proses ini digunakan dalam
+        compiler untuk memahami susunan kode program.
+      </p>
+
+      <h3>4. Mengatasi Keterbatasan Finite Automata</h3>
+
+      <p>
+        Finite Automata hanya memiliki sejumlah state terbatas.
+        Mesin ini tidak memiliki stack untuk menyimpan jumlah
+        simbol pembuka yang belum ditutup.
+      </p>
+
+      <p>
+        Sebaliknya, Pushdown Automata menggunakan stack sehingga
+        dapat mengenali pola seperti:
+      </p>
+
+      <pre>L = { aⁿbⁿ | n ≥ 0 }</pre>
+
+      <div class="note">
+        <strong>Kesimpulan:</strong>
+        CFL digunakan ketika suatu bahasa memiliki struktur yang
+        membutuhkan pengelolaan pasangan simbol, pengulangan
+        bersarang, dan aturan sintaksis yang lebih kompleks.
+      </div>
+    </section>
+
+    <!-- ===== BAGIAN 3: HOW ===== -->
+    <section id="how">
+      <h2><small>Bagian 03</small>How Does CFL Work?</h2>
+
+      <h3>Bagaimana Context-Free Language bekerja?</h3>
+
+      <p>
+        Context-Free Language bekerja melalui aturan produksi
+        dalam Context-Free Grammar. Proses pembentukan string
+        dilakukan dengan mengganti simbol nonterminal sampai
+        menghasilkan rangkaian terminal.
+      </p>
+
+      <h3>Proses Pembentukan String</h3>
+
+      <ol>
+        <li>
+          <strong>Menentukan simbol awal.</strong>
+          Proses dimulai dari simbol awal S.
+        </li>
+
+        <li>
+          <strong>Menerapkan aturan produksi.</strong>
+          Simbol nonterminal diganti sesuai aturan grammar.
+        </li>
+
+        <li>
+          <strong>Melakukan derivasi.</strong>
+          Penggantian dapat dilakukan berulang kali.
+        </li>
+
+        <li>
+          <strong>Menghasilkan string.</strong>
+          Proses berakhir ketika tidak ada nonterminal yang tersisa.
+        </li>
+      </ol>
+
+      <h3>Contoh Grammar</h3>
+
+      <p>Misalkan diberikan aturan produksi:</p>
+
+      <pre>S → aSb
+S → ε</pre>
+
+      <p>
+        Grammar tersebut menghasilkan bahasa dengan jumlah a dan b
+        yang sama, serta seluruh a berada sebelum b.
+      </p>
+
+      <h3>Proses Derivasi String aabb</h3>
+
+      <pre>S
+⇒ aSb
+⇒ aaSbb
+⇒ aaεbb
+⇒ aabb</pre>
+
+      <p>Penjelasan:</p>
+
+      <ul>
+        <li>Mulai dari simbol awal S.</li>
+        <li>S diganti menjadi aSb.</li>
+        <li>S yang tersisa kembali diganti menjadi aSb.</li>
+        <li>S terakhir diganti dengan ε.</li>
+        <li>Hasil akhirnya adalah aabb.</li>
+      </ul>
+
+      <h3>Jenis Derivasi</h3>
+
+      <p>
+        Dalam proses pembentukan string, terdapat dua cara
+        pemilihan simbol nonterminal yang akan diganti.
+      </p>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Jenis</th>
+            <th>Pengertian</th>
+          </tr>
+
+          <tr>
+            <td>Leftmost Derivation</td>
+            <td>Selalu mengganti nonterminal paling kiri terlebih dahulu.</td>
+          </tr>
+
+          <tr>
+            <td>Rightmost Derivation</td>
+            <td>Selalu mengganti nonterminal paling kanan terlebih dahulu.</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Parse Tree atau Pohon Parsing</h3>
+
+      <p>
+        Parse Tree merupakan representasi berbentuk pohon yang
+        menunjukkan bagaimana sebuah string dibentuk berdasarkan
+        aturan produksi CFG.
+      </p>
+
+      <pre>          S
+        / | \
+       a  S  b
+         /|\
+        a S b
+          |
+          ε
+
+     Hasil: aabb</pre>
+
+      <p>
+        Simbol nonterminal berada pada simpul internal, sedangkan
+        simbol terminal berada pada daun pohon.
+      </p>
+
+      <h3>Ambiguous Grammar</h3>
+
+      <p>
+        Sebuah CFG disebut ambigu apabila terdapat string yang
+        memiliki lebih dari satu parse tree atau lebih dari satu
+        leftmost derivation.
+      </p>
+
+      <p>
+        Ambiguitas dapat menyebabkan satu ekspresi memiliki
+        interpretasi struktur yang berbeda.
+      </p>
+
+      <div class="note">
+        Ambiguitas grammar penting diperhatikan dalam pembuatan
+        compiler karena dapat memengaruhi cara suatu ekspresi
+        ditafsirkan.
+      </div>
+    </section>
+
+    <!-- ===== BAGIAN 4: PUSH DOWN AUTOMATA ===== -->
+    <section id="pda">
+      <h2><small>Bagian 04</small>Pushdown Automata (PDA)</h2>
+
+      <h3>WHAT: Apa itu Pushdown Automata?</h3>
+
+      <p>
+        Pushdown Automata (PDA) adalah model mesin komputasi
+        yang digunakan untuk mengenali Context-Free Language.
+        PDA merupakan pengembangan dari Finite Automata yang
+        memiliki memori tambahan berupa stack.
+      </p>
+
+      <p>
+        Stack adalah struktur data yang menggunakan prinsip
+        LIFO (Last In, First Out), yaitu data terakhir yang
+        dimasukkan akan menjadi data pertama yang dikeluarkan.
+      </p>
+
+      <h3>Komponen Pushdown Automata</h3>
+
+      <ul>
+        <li><strong>Input:</strong> String yang akan diperiksa.</li>
+        <li><strong>State:</strong> Kondisi atau keadaan mesin.</li>
+        <li><strong>Stack:</strong> Tempat menyimpan simbol sementara.</li>
+        <li><strong>Transition:</strong> Aturan perpindahan keadaan.</li>
+        <li><strong>Initial State:</strong> Keadaan awal mesin.</li>
+        <li><strong>Initial Stack Symbol:</strong> Simbol awal stack.</li>
+        <li><strong>Final State:</strong> Keadaan penerimaan.</li>
+      </ul>
+
+      <h3>Notasi Formal PDA</h3>
+
+      <pre>M = (Q, Σ, Γ, δ, q₀, Z₀, F)</pre>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Simbol</th>
+            <th>Penjelasan</th>
+          </tr>
+
+          <tr><td>Q</td><td>Himpunan state.</td></tr>
+          <tr><td>Σ</td><td>Alfabet input.</td></tr>
+          <tr><td>Γ</td><td>Alfabet stack.</td></tr>
+          <tr><td>δ</td><td>Fungsi transisi.</td></tr>
+          <tr><td>q₀</td><td>State awal.</td></tr>
+          <tr><td>Z₀</td><td>Simbol awal stack.</td></tr>
+          <tr><td>F</td><td>Himpunan final state.</td></tr>
+        </table>
+      </div>
+
+      <h3>HOW: Bagaimana PDA Bekerja?</h3>
+
+      <p>
+        PDA membaca input satu per satu. Berdasarkan simbol yang
+        sedang dibaca dan simbol teratas pada stack, mesin
+        menentukan tindakan berikutnya.
+      </p>
+
+      <ol>
+        <li>Mesin membaca simbol input.</li>
+        <li>Mesin melakukan push untuk menyimpan simbol ke stack.</li>
+        <li>Mesin melakukan pop untuk mengambil simbol teratas.</li>
+        <li>Mesin berpindah state berdasarkan fungsi transisi.</li>
+        <li>Mesin menentukan apakah input diterima atau ditolak.</li>
+      </ol>
+
+      <h3>Operasi Stack</h3>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Operasi</th>
+            <th>Fungsi</th>
+            <th>Contoh</th>
+          </tr>
+
+          <tr>
+            <td>Push</td>
+            <td>Memasukkan simbol ke dalam stack.</td>
+            <td>Push A</td>
+          </tr>
+
+          <tr>
+            <td>Pop</td>
+            <td>Menghapus simbol paling atas.</td>
+            <td>Pop A</td>
+          </tr>
+
+          <tr>
+            <td>Peek</td>
+            <td>Melihat simbol paling atas tanpa menghapusnya.</td>
+            <td>Peek A</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Contoh PDA: Mengenali aⁿbⁿ</h3>
+
+      <p>
+        Misalkan bahasa yang akan dikenali adalah:
+      </p>
+
+      <pre>L = { aⁿbⁿ | n ≥ 0 }</pre>
+
+      <p>
+        Artinya, jumlah a harus sama dengan jumlah b dan semua
+        simbol a harus muncul sebelum simbol b.
+      </p>
+
+      <p>Contoh input:</p>
+
+      <pre>aabb</pre>
+
+      <p>Logika proses:</p>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Input Dibaca</th>
+            <th>Aksi Stack</th>
+            <th>Isi Stack (simbol di bawah ke atas)</th>
+          </tr>
+
+          <tr>
+            <td>Awal</td>
+            <td>Stack berisi simbol awal Z₀</td>
+            <td>Z₀</td>
+          </tr>
+
+          <tr>
+            <td>a</td>
+            <td>Push A</td>
+            <td>Z₀, A</td>
+          </tr>
+
+          <tr>
+            <td>a</td>
+            <td>Push A</td>
+            <td>Z₀, A, A</td>
+          </tr>
+
+          <tr>
+            <td>b</td>
+            <td>Pop A</td>
+            <td>Z₀, A</td>
+          </tr>
+
+          <tr>
+            <td>b</td>
+            <td>Pop A</td>
+            <td>Z₀</td>
+          </tr>
+        </table>
+      </div>
+
+      <p>
+        Setelah seluruh input dibaca, stack kembali ke simbol awal.
+        Karena jumlah a dan b sama dan urutannya benar, input
+        dapat diterima.
+      </p>
+
+      <h3>Perbedaan CFG dan PDA</h3>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>CFG</th>
+            <th>PDA</th>
+          </tr>
+
+          <tr>
+            <td>Grammar untuk menghasilkan bahasa.</td>
+            <td>Mesin untuk mengenali bahasa.</td>
+          </tr>
+
+          <tr>
+            <td>Menggunakan aturan produksi.</td>
+            <td>Menggunakan state dan stack.</td>
+          </tr>
+
+          <tr>
+            <td>Menghasilkan string.</td>
+            <td>Memeriksa string.</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="note">
+        <strong>Hubungan penting:</strong>
+        Context-Free Grammar dan Nondeterministic Pushdown Automata
+        memiliki kemampuan yang ekuivalen dalam mendeskripsikan
+        Context-Free Language.
+      </div>
+
+      <pre>CFG ⇔ NPDA</pre>
+
+      <p>
+        Perlu diperhatikan bahwa PDA deterministik hanya mengenali
+        sebagian dari Context-Free Language. Kelas bahasa yang
+        dikenali oleh DPDA disebut Deterministic Context-Free Language.
+      </p>
+    </section>
+
+    <!-- ===== BAGIAN 5: EXAMPLES ===== -->
+    <section id="contoh">
+      <h2><small>Bagian 05</small>Examples of Context-Free Language</h2>
+
+      <h3>Contoh 1: Bahasa aⁿbⁿ</h3>
+
+      <p>
+        Bahasa ini memiliki jumlah simbol a dan b yang sama,
+        dengan seluruh a berada sebelum b.
+      </p>
+
+      <pre>L = { aⁿbⁿ | n ≥ 0 }</pre>
+
+      <p>Grammar:</p>
+
+      <pre>S → aSb
+S → ε</pre>
+
+      <p>String yang diterima:</p>
+
+      <ul>
+        <li>ε</li>
+        <li>ab</li>
+        <li>aabb</li>
+        <li>aaabbb</li>
+        <li>aaaabbbb</li>
+      </ul>
+
+      <p>String yang ditolak:</p>
+
+      <ul>
+        <li>aab</li>
+        <li>abb</li>
+        <li>abab</li>
+        <li>ba</li>
+      </ul>
+
+      <h3>Contoh 2: Kurung Seimbang</h3>
+
+      <p>
+        Bahasa ini terdiri dari rangkaian tanda kurung yang
+        harus memiliki pasangan pembuka dan penutup secara benar.
+      </p>
+
+      <p>Grammar:</p>
+
+      <pre>S → SS
+S → (S)
+S → ε</pre>
+
+      <p>String yang diterima:</p>
+
+      <ul>
+        <li>()</li>
+        <li>(())</li>
+        <li>()()</li>
+        <li>(()())</li>
+      </ul>
+
+      <p>String yang ditolak:</p>
+
+      <ul>
+        <li>(</li>
+        <li>)</li>
+        <li>(()</li>
+        <li>())(</li>
+      </ul>
+
+      <h3>Contoh 3: Ekspresi Aritmatika</h3>
+
+      <p>
+        CFG dapat digunakan untuk menggambarkan aturan pembentukan
+        ekspresi matematika, seperti penjumlahan dan perkalian.
+      </p>
+
+      <pre>E → E + T | T
+T → T * F | F
+F → (E) | id</pre>
+
+      <p>Contoh string yang dapat dibentuk:</p>
+
+      <pre>id + id * id</pre>
+
+      <p>
+        Grammar tersebut memisahkan ekspresi menjadi beberapa
+        tingkatan, yaitu expression (E), term (T), dan factor (F).
+        Susunan ini dapat merepresentasikan prioritas perkalian
+        terhadap penjumlahan.
+      </p>
+
+      <h3>Contoh 4: Grammar untuk Palindrom</h3>
+
+      <p>
+        Palindrom adalah string yang dibaca sama dari depan
+        maupun belakang.
+      </p>
+
+      <pre>S → aSa
+S → bSb
+S → a
+S → b
+S → ε</pre>
+
+      <p>Contoh string:</p>
+
+      <ul>
+        <li>aba</li>
+        <li>abba</li>
+        <li>baab</li>
+        <li>aaa</li>
+        <li>bab</li>
+      </ul>
+
+      <h3>Contoh 5: Bahasa yang Bukan CFL</h3>
+
+      <p>
+        Tidak semua bahasa dapat dihasilkan oleh Context-Free Grammar.
+        Salah satu contoh bahasa yang bukan CFL adalah:
+      </p>
+
+      <pre>L = { aⁿbⁿcⁿ | n ≥ 0 }</pre>
+
+      <p>
+        Bahasa tersebut mengharuskan jumlah simbol a, b, dan c
+        sama serta berada dalam urutan tertentu.
+      </p>
+
+      <div class="note">
+        <strong>Perbedaan:</strong>
+        Bahasa aⁿbⁿ merupakan CFL, sedangkan bahasa aⁿbⁿcⁿ
+        bukan CFL. Contoh ini menunjukkan bahwa kemampuan
+        Context-Free Language memiliki batas.
+      </div>
+    </section>
+
+    <!-- ===== BAGIAN 6: PEMANFAATAN ===== -->
+    <section id="pemanfaatan">
+      <h2><small>Bagian 06</small>Pemanfaatan dalam Ilmu Komputer</h2>
+
+      <h3>1. Compiler dan Interpreter</h3>
+
+      <p>
+        Context-Free Grammar digunakan untuk mendefinisikan struktur
+        sintaksis bahasa pemrograman. Compiler memanfaatkan aturan
+        grammar untuk memeriksa apakah kode memiliki susunan yang valid.
+      </p>
+
+      <p>
+        Contohnya adalah pemeriksaan deklarasi variabel, ekspresi
+        matematika, percabangan, dan perulangan.
+      </p>
+
+      <h3>2. Syntax Parsing</h3>
+
+      <p>
+        Parsing merupakan proses menganalisis struktur input
+        berdasarkan aturan grammar. Parser dapat menghasilkan
+        Parse Tree atau Abstract Syntax Tree (AST).
+      </p>
+
+      <h3>3. Pengembangan Bahasa Pemrograman</h3>
+
+      <p>
+        CFG membantu perancang bahasa pemrograman menentukan
+        aturan penulisan kode agar dapat dipahami oleh compiler.
+      </p>
+
+      <h3>4. Validasi Struktur Bersarang</h3>
+
+      <p>
+        Konsep PDA dapat digunakan untuk memahami struktur yang
+        memiliki pasangan pembuka dan penutup, seperti tanda kurung
+        dalam ekspresi matematika.
+      </p>
+
+      <h3>5. Pengolahan Bahasa Alami</h3>
+
+      <p>
+        Grammar bebas konteks dapat digunakan untuk memodelkan
+        sebagian struktur sintaksis bahasa manusia, misalnya
+        hubungan antara subjek, predikat, dan objek.
+      </p>
+
+      <p>
+        Namun, pemrosesan bahasa alami secara menyeluruh membutuhkan
+        pendekatan tambahan karena bahasa manusia memiliki konteks,
+        makna, dan pengecualian yang kompleks.
+      </p>
+
+      <h3>6. Pengembangan Parser Otomatis</h3>
+
+      <p>
+        Berbagai algoritma parsing menggunakan prinsip grammar
+        untuk menganalisis input secara sistematis.
+      </p>
+
+      <ul>
+        <li>LL Parser.</li>
+        <li>LR Parser.</li>
+        <li>CYK Algorithm.</li>
+        <li>Earley Parser.</li>
+      </ul>
+
+      <h3>Contoh Penerapan dalam Pemrograman</h3>
+
+      <p>
+        Misalnya, compiler menerima kode berikut:
+      </p>
+
+      <pre>total = harga + pajak * jumlah;</pre>
+
+      <p>
+        Parser akan menganalisis susunan ekspresi berdasarkan
+        grammar, termasuk hubungan antara operator penjumlahan
+        dan perkalian.
+      </p>
+
+      <div class="note">
+        <strong>Kesimpulan:</strong>
+        Pengetahuan CFG dan PDA membantu mahasiswa memahami
+        bagaimana komputer mengenali struktur bahasa, memeriksa
+        sintaks, serta memproses instruksi secara sistematis.
+      </div>
+    </section>
+
+    <!-- ===== BAGIAN 7: PERBANDINGAN ===== -->
+    <section id="perbandingan">
+      <h2><small>Bagian 07</small>Perbandingan dalam Hierarki Chomsky</h2>
+
+      <h3>Hierarki Chomsky</h3>
+
+      <p>
+        Hierarki Chomsky mengelompokkan grammar formal menjadi
+        empat jenis berdasarkan batasan aturan produksinya.
+      </p>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Tipe</th>
+            <th>Grammar</th>
+            <th>Bahasa</th>
+            <th>Mesin Pengenal</th>
+          </tr>
+
+          <tr>
+            <td>Type 3</td>
+            <td>Regular Grammar</td>
+            <td>Regular Language</td>
+            <td>Finite Automata</td>
+          </tr>
+
+          <tr>
+            <td>Type 2</td>
+            <td>Context-Free Grammar</td>
+            <td>Context-Free Language</td>
+            <td>Pushdown Automata</td>
+          </tr>
+
+          <tr>
+            <td>Type 1</td>
+            <td>Context-Sensitive Grammar</td>
+            <td>Context-Sensitive Language</td>
+            <td>Linear Bounded Automata</td>
+          </tr>
+
+          <tr>
+            <td>Type 0</td>
+            <td>Unrestricted Grammar</td>
+            <td>Recursively Enumerable Language</td>
+            <td>Turing Machine</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Regular Language vs Context-Free Language</h3>
+
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Aspek</th>
+            <th>Regular Language</th>
+            <th>Context-Free Language</th>
+          </tr>
+
+          <tr>
+            <td>Grammar</td>
+            <td>Regular Grammar</td>
+            <td>Context-Free Grammar</td>
+          </tr>
+
+          <tr>
+            <td>Mesin</td>
+            <td>Finite Automata</td>
+            <td>Pushdown Automata</td>
+          </tr>
+
+          <tr>
+            <td>Memori</td>
+            <td>Finite State</td>
+            <td>Stack</td>
+          </tr>
+
+          <tr>
+            <td>Kemampuan</td>
+            <td>Mengenali pola reguler.</td>
+            <td>Mengenali struktur bersarang.</td>
+          </tr>
+
+          <tr>
+            <td>Contoh</td>
+            <td>a*b*</td>
+            <td>aⁿbⁿ</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Hubungan Antarbahasa</h3>
+
+      <pre>Regular Language
+        ⊂
+Context-Free Language
+        ⊂
+Context-Sensitive Language
+        ⊂
+Recursively Enumerable Language</pre>
+
+      <p>
+        Setiap Regular Language merupakan Context-Free Language,
+        tetapi tidak setiap Context-Free Language merupakan
+        Regular Language.
+      </p>
+
+      <h3>Contoh Perbedaan Kemampuan</h3>
+
+      <ul>
+        <li>
+          <strong>Regular:</strong> a*b* dapat dikenali oleh
+          Finite Automata.
+        </li>
+
+        <li>
+          <strong>Context-Free:</strong> aⁿbⁿ membutuhkan
+          kemampuan stack pada PDA.
+        </li>
+
+        <li>
+          <strong>Context-Sensitive:</strong> aⁿbⁿcⁿ merupakan
+          contoh bahasa yang berada di luar kelas CFL.
+        </li>
+      </ul>
+
+      <div class="note">
+        <strong>Inti pembahasan:</strong>
+        Context-Free Language memiliki kemampuan lebih besar
+        dibandingkan Regular Language karena dapat menggunakan
+        memori stack untuk mengenali pola tertentu.
+      </div>
+    </section>
+
+    <!-- ===== BAGIAN 8: REFERENSI ===== -->
+    <section id="referensi">
+      <h2><small>Bagian 08</small>Referensi</h2>
+
+      <p>
+        Materi ini disusun berdasarkan konsep teori bahasa formal,
+        Context-Free Grammar, Pushdown Automata, dan penerapannya
+        dalam ilmu komputer.
+      </p>
+
+      <h3>Buku dan Referensi Ilmiah</h3>
+
+      <ul class="refs">
+
+        <li>
+          Hopcroft, J. E., Motwani, R., &amp; Ullman, J. D. (2006).
+          <em>Introduction to Automata Theory, Languages, and Computation</em>
+          (3rd ed.). Pearson.
+        </li>
+
+        <li>
+          Linz, P. (2017).
+          <em>An Introduction to Formal Languages and Automata</em>
+          (6th ed.). Jones &amp; Bartlett Learning.
+        </li>
+
+        <li>
+          Sipser, M. (2013).
+          <em>Introduction to the Theory of Computation</em>
+          (3rd ed.). Cengage Learning.
+        </li>
+
+        <li>
+          Aho, A. V., Lam, M. S., Sethi, R., &amp; Ullman, J. D. (2006).
+          <em>Compilers: Principles, Techniques, and Tools</em>
+          (2nd ed.). Pearson.
+        </li>
+
+        <li>
+          Chomsky, N. (1956).
+          Three models for the description of language.
+          <em>IRE Transactions on Information Theory, 2</em>(3),
+          113–124.
+        </li>
+
+      </ul>
+
+      <h3>Materi yang Perlu Dipelajari Lebih Lanjut</h3>
+
+      <ul>
+        <li>Context-Free Grammar.</li>
+        <li>Derivation dan Parse Tree.</li>
+        <li>Ambiguous Grammar.</li>
+        <li>Pushdown Automata.</li>
+        <li>Conversion CFG to PDA.</li>
+        <li>CYK Algorithm.</li>
+        <li>Pumping Lemma for Context-Free Languages.</li>
+      </ul>
+
+      <div class="note">
+        Gunakan referensi buku tersebut untuk mempelajari
+        pembuktian formal, konstruksi automata, dan algoritma
+        parsing secara lebih mendalam.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER: MEDIA SOSIAL ===== -->
+  <footer>
+    <div class="wrap">
+
+      <p class="jejak">
+        Ayo ngobrol atau intip karya lainnya di sini:
+      </p>
+
+      <div class="sosmed">
+
+        <a id="s-ig" href="https://www.instagram.com/dinda_noraini/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+          </svg>
+          Instagram
+        </a>
+
+        <a id="s-gh" href="https://github.com/din06-stack" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.1-1.46-1.1-1.46-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.9.83.09-.64.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/>
+          </svg>
+          GitHub
+        </a>
+
+        <a id="s-li" href="https://www.linkedin.com/in/dinda-noraini/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3 9h3v12H3V9zm6 0h2.9v1.7c.5-.9 1.7-2 3.6-2 3.4 0 4 2.2 4 5.1V21h-3v-6.1c0-1.5 0-3.3-2-3.3s-2.4 1.6-2.4 3.2V21H9V9z"/>
+          </svg>
+          LinkedIn
+        </a>
+
+      </div>
+
+      Dibuat sebagai catatan belajar. Selamat memahami,
+      dan jangan takut sama istilah-istilahnya,
+      semuanya masuk akal kalau diurai pelan-pelan.
+
+    </div>
+  </footer>
+
+  <!-- ===== JAVASCRIPT: MODE LAYAR PENUH ===== -->
+  <script>
+    var secs = document.querySelectorAll("main>section");
+
+    function tutup() {
+      secs.forEach(function(x) {
+        x.classList.remove("fs");
+
+        var tombol = x.querySelector(".fsbtn");
+
+        if (tombol) {
+          tombol.textContent = "Layar penuh";
+        }
+      });
+
+      document.body.classList.remove("nofs");
+    }
+
+    secs.forEach(function(sec) {
+      var b = document.createElement("button");
+
+      b.type = "button";
+      b.className = "fsbtn";
+      b.textContent = "Layar penuh";
+
+      b.addEventListener("click", function() {
+        var on = sec.classList.contains("fs");
+
+        tutup();
+
+        if (!on) {
+          sec.classList.add("fs");
+          b.textContent = "Tutup";
+          document.body.classList.add("nofs");
+          sec.scrollTop = 0;
+        }
+      });
+
+      sec.insertBefore(b, sec.firstChild);
+    });
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") {
+        tutup();
+      }
+    });
+  </script>
+
+</body>
+</html>
